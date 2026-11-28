@@ -98,7 +98,6 @@ pub mod credits;
 pub mod data_removal;
 pub mod date_picker;
 pub mod dates;
-mod direction;
 #[cfg(test)]
 mod dav_secrets_tests;
 #[cfg(test)]
@@ -108,6 +107,7 @@ mod dialog_scrim_tests;
 #[cfg(test)]
 mod dialog_size_tests;
 pub mod dialogs;
+mod direction;
 #[cfg(test)]
 mod draft_continue_tests;
 #[cfg(test)]
@@ -5299,6 +5299,12 @@ impl MailApp {
         if !self.data_removed {
             // Whether a new version is out, when the owner wants that known ([`updates`]).
             self.updates_tick(ctx);
+            // PrsfMail: in a right-to-left interface the stock widgets mirror too (combo boxes,
+            // menus, scroll bars, collapsing headers).
+            let rtl = self.is_rtl();
+            if ctx.global_style().right_to_left != rtl {
+                ctx.all_styles_mut(|s| s.right_to_left = rtl);
+            }
             self.auto_sync();
             // The Inbox by itself every minute, between rounds (#276).
             self.inbox_check_tick();

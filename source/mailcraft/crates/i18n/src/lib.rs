@@ -504,7 +504,12 @@ mod tests {
             expected.push("简体中文（预览）");
         }
         expected.push("ქართული (საცდელი)");
+        if !cfg!(target_arch = "wasm32") {
+            expected.push("עברית");
+        }
         assert_eq!(names, expected);
+        assert_eq!(Lang::from_pref("he", None), Lang::Hebrew);
+        assert!(Lang::Hebrew.right_to_left() && !Lang::English.right_to_left());
         assert_eq!(Lang::from_pref("auto", Some("de_AT.UTF-8")), Lang::German);
         assert_eq!(Lang::from_pref("auto", Some("es-MX")), Lang::Spanish);
         assert_eq!(Lang::from_pref("auto", Some("it-CH")), Lang::Italian);

@@ -47,6 +47,10 @@ fn backend() -> (egui::Context, Rc<RefCell<Seen>>) {
         input.viewports.insert(viewport.ids.this, child_info());
         let mut out = ctx.run_ui(input, |ui| (viewport.viewport_ui_cb)(ui));
         out.textures_delta.clear();
+        // (PrsfMail's egui hands what a window sent to itself back with that window's own pass.)
+        for o in out.viewport_output.values() {
+            record.borrow_mut().commands.extend(o.commands.iter().cloned());
+        }
     });
     (ctx, seen)
 }

@@ -182,6 +182,15 @@ codegen-units = 16
 debug = 0
 
 [patch.crates-io]
+# PrsfMail: egui's core from storytold (the same revision as PrsfPdf), which lays out text in both
+# directions (Unicode bidi), so Hebrew words keep their order, and mirrors stock widgets. The
+# window layer (eframe, egui-winit, egui-wgpu) stays MailCraft's, on its own winit.
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
+egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
 # winit 0.30.13 with two patches, each dropped when winit itself has it: an activation token that
 # names the latest click, which KWin needs before it brings the browser forward (#144); and
 # Wayland file drops plus the clipboard on winit's one data device (rust-windowing/winit#4729),

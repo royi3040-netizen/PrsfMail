@@ -149,6 +149,10 @@ struct App(
     #[cfg(target_os = "macos")] Option<menubar::MenuBar>,
 );
 
+/// PrsfMail: a newer MailCraft is only told of (status bar and About, with a link to its page);
+/// nothing is downloaded or installed by itself.
+const NOTICE_ONLY: bool = true;
+
 /// A copy that updates itself (`self_update`): where it keeps what it needs, what it is, and what
 /// the download checked in this run.
 #[derive(Clone)]
@@ -162,7 +166,7 @@ impl HostUpdates {
     /// For a copy that updates itself and is one of the project's packages, in a run that keeps
     /// its settings.
     fn of_this_copy() -> Option<HostUpdates> {
-        if build_sha() == "dev" || !prefs_enabled() {
+        if NOTICE_ONLY || build_sha() == "dev" || !prefs_enabled() {
             return None;
         }
         let install = install::this_copy();

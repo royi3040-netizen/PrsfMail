@@ -10,15 +10,8 @@ if ([string]::IsNullOrWhiteSpace($Work) -or [string]::IsNullOrWhiteSpace($Output
 }
 New-Item -ItemType Directory -Force -Path $Work, (Split-Path -Parent $Output) | Out-Null
 $Source = Join-Path $Root 'source/mailcraft'
-if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) {
-    $Source = Join-Path $Work 'mailcraft-source'
-    if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) {
-        $Git = Get-Command git -ErrorAction SilentlyContinue
-        if (-not $Git) { throw 'MailCraft source not found. Install Git or place full upstream source under source/mailcraft.' }
-        & git clone --depth 1 https://github.com/UCS-Care-Group/mailcraft.git $Source
-        Assert-Success 'Download MailCraft source'
-    }
-}
+# PrsfMail: only this repository's own copy is built, never plain MailCraft from upstream.
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) { throw 'The PrsfMail source (source/mailcraft) is missing. Download the whole PrsfMail repository; plain MailCraft would build without the Hebrew.' }
 if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.lock'))) { throw 'Cargo.lock is missing.' }
 $Target = 'x86_64-pc-windows-msvc'
 & rustup target add $Target --toolchain stable

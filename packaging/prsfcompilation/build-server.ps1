@@ -10,14 +10,8 @@ if ([string]::IsNullOrWhiteSpace($Work) -or [string]::IsNullOrWhiteSpace($Output
 }
 New-Item -ItemType Directory -Force -Path $Work, (Split-Path -Parent $Output) | Out-Null
 $Source = Join-Path $Root 'source/mailcraft'
-if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) {
-    $Source = Join-Path $Work 'mailcraft-source'
-    if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) {
-        if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git or full local source/mailcraft directory required.' }
-        & git clone --depth 1 https://github.com/UCS-Care-Group/mailcraft.git $Source
-        Assert-Success 'Download MailCraft source'
-    }
-}
+# PrsfMail: only this repository's own copy is built, never plain MailCraft from upstream.
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) { throw 'The PrsfMail source (source/mailcraft) is missing. Download the whole PrsfMail repository; plain MailCraft would build without the Hebrew.' }
 & rustup target add wasm32-unknown-unknown --toolchain stable
 Assert-Success 'Rust WASM target setup'
 if (-not (Get-Command trunk -ErrorAction SilentlyContinue)) { throw 'Trunk is unavailable. Run tool preparation in PrsfCompilation.' }

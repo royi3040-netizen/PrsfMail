@@ -25,9 +25,12 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     // The column of pages: the accent with its ink on a light window; in the dark a neutral
     // column, where the accent only marks the page in view.
     let (column, ink) = (t.backstage_column, t.backstage_ink);
-    crate::direction::start_panel(app.is_rtl(), "backstage_nav").exact_size(210.0).resizable(false).show_separator_line(false).frame(egui::Frame::NONE.fill(column)).show(
-        ui,
-        |ui| {
+    crate::direction::start_panel(app.is_rtl(), "backstage_nav")
+        .exact_size(210.0)
+        .resizable(false)
+        .show_separator_line(false)
+        .frame(egui::Frame::NONE.fill(column))
+        .show(ui, |ui| {
             ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
             ui.add_space(top + 10.0);
             // Back to the mailbox.
@@ -65,8 +68,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
                     let _ = app.run("ui.backstage", json!({"value": true, "page": code}));
                 }
             }
-        },
-    );
+        });
     egui::CentralPanel::default()
         .frame(egui::Frame::NONE.fill(t.surface).inner_margin(egui::Margin { left: 36, right: 36, top: 24, bottom: 24 }))
         .show(ui, |ui| {

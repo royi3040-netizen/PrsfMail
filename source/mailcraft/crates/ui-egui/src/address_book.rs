@@ -273,10 +273,15 @@ pub(crate) fn show(app: &mut MailApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let frame = egui::Frame::NONE.fill(t.surface).stroke(Stroke::new(1.0, t.border));
     let max = (ui.available_width() - 320.0).max(260.0);
-    crate::direction::start_panel(app.is_rtl(), "people_list").default_size(320.0f32.min(max)).size_range(240.0..=max).resizable(true).frame(frame).show(ui, |ui| {
-        crate::nav::module_foot(app, ui);
-        list(app, ui);
-    });
+    crate::direction::start_panel(app.is_rtl(), "people_list")
+        .default_size(320.0f32.min(max))
+        .size_range(240.0..=max)
+        .resizable(true)
+        .frame(frame)
+        .show(ui, |ui| {
+            crate::nav::module_foot(app, ui);
+            list(app, ui);
+        });
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| card(app, ui));
 }
 

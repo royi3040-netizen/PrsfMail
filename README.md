@@ -1,25 +1,29 @@
 # PrsfMail
 
-PrsfMail is a planned, independently customizable mail client based on [MailCraft](https://github.com/UCS-Care-Group/mailcraft).
+PrsfMail היא תוכנת דואר בעברית, מבוססת על [MailCraft](https://github.com/UCS-Care-Group/mailcraft).
 
-## מצב הפרויקט
-כרגע זהו **מעטפת בנייה עבור PrsfCompilation** ולא עותק מלא של MailCraft. בעת בנייה, אם עדיין לא הוכנס קוד מקור מקומי, המתכון מוריד את קוד המקור הציבורי של MailCraft לסביבת העבודה הזמנית של PrsfCompilation. לכן שינויי PrsfMail עתידיים מחייבים לשמור קוד מקור קבוע בתיקיית `source/mailcraft` במאגר זה.
+**גרסה: מבוסס על MailCraft 0.15.0 (הגרסה הרשמית, תגית `v0.15.0`).**
+
+## מה שונה מ־MailCraft
+- **עברית מלאה:** כל הטקסטים בממשק מתורגמים (`source/mailcraft/crates/i18n/po/he.po`).
+- **כיוון הממשק:** קובץ › אפשרויות › "כיוון הממשק": אוטומטי (לפי השפה), מימין לשמאל, או משמאל לימין. השפה והכיוון נפרדים.
+- **טקסט בעברית בסדר הנכון:** הליבה של egui מגיעה מ־storytold (כמו ב־PrsfPdf), שמסדרת טקסט דו־כיווני.
+- **עדכונים:** התוכנה רק מודיעה שיש גרסה חדשה של MailCraft (עם קישור). היא לא מורידה ולא מתקינה כלום לבד.
+- **שם הקובץ:** `PrsfMail.exe`.
 
 ## קימפול בעזרת PrsfCompilation
 1. הורד את המאגר הזה באמצעות GitHub Desktop למחשב.
 2. פתח PrsfCompilation והוסף את תיקיית PrsfMail כפרויקט.
 3. השתמש בכפתור Windows או Server; ייטענו המתכונים מקובץ `.prsfcompilation.json`.
 4. Windows מייצר חבילת ZIP ניידת עם `PrsfMail.exe`.
-5. Server מייצר ZIP של אתר סטטי (WASM). **Gmail דרך IMAP/SMTP אינו נתמך בדפדפן** בפרויקט המקורי; זו אינה גרסת שרת דואר.
+5. Server מייצר ZIP של אתר סטטי (WASM). **Gmail דרך IMAP/SMTP אינו נתמך בדפדפן** בפרויקט המקורי. בדפדפן אין עדיין גופן עברי, לכן העברית זמינה רק בתוכנה למחשב.
 
 ## הגדרות
 - Windows: `packaging/prsfcompilation/build-windows.ps1`
 - Server/Web: `packaging/prsfcompilation/build-server.ps1`
-- מקור: `source/mailcraft` אם קיים, אחרת הורדה זמנית אוטומטית
+- מקור: `source/mailcraft` (חובה; אף פעם לא מורידים את MailCraft הרגילה במקומו)
 - זמניים ותוצר: נתיבים שמנוהלים על ידי PrsfCompilation ב־DATA
-- עיצוב, תרגום לעברית, RTL/LTR ושינוי שם פנימי: **מתוכננים, לא מומשו עדיין**.
-
-לא מריצים קימפול אוטומטית בעת הורדה. על מנת לשמור שינויי קוד משלך יש להכניס את קוד MailCraft לתוך מאגר PrsfMail, לשמר את הרישיונות, ולבצע התאמות בנפרד.
+- גיבוי השינויים: המאגר `junk`, בתיקייה `PrsfMail/`
 
 ## רישיון
 MailCraft מופץ תחת MIT ו־Apache-2.0; יש לשמר הודעות רישוי וזכויות יוצרים בעת הפצת גרסה נגזרת. לפני הפצה יש לבדוק גם רישיונות של נכסים ותלויות.
