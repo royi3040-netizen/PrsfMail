@@ -2275,6 +2275,11 @@ msgstr "ავტოდაარქივება"
 msgid "Automatic"
 msgstr "ავტომატური"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Automatic (by language)"
+msgstr ""
+
 #. command label, interface
 #: crates/engine/src/cmd/auto_replies.rs crates/ui-egui/src/auto_replies.rs
 #, fuzzy
@@ -7569,6 +7574,11 @@ msgstr "განახლებების ავტომატური ი�
 
 #. command label
 #: crates/ui-egui/src/lib.rs
+msgid "Interface Direction"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Interface Language"
 msgstr "ინტერფეისის ენა"
@@ -7584,6 +7594,11 @@ msgstr "ინტერფეისის ზომა"
 #, fuzzy
 msgid "Interface Theme"
 msgstr "ინტერფეისის თემა"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Interface direction"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -8268,6 +8283,11 @@ msgstr ""
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Left to right"
 msgstr ""
 
 #. interface
@@ -13682,6 +13702,11 @@ msgstr "ფორმატირებული ტექსტი"
 #, fuzzy
 msgid "Right before or after: {items}"
 msgstr "უშუალოდ ადრე ან შემდეგ: {items}"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Right to left"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/rules_remote.rs

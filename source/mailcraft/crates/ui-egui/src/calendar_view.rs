@@ -1145,7 +1145,7 @@ impl Blocks {
 fn side_pane(app: &mut MailApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let width = if app.ui.folder_pane_width.is_finite() { app.ui.folder_pane_width.clamp(200.0, 360.0) } else { 230.0 };
-    let panel = egui::Panel::left("calendar_side")
+    let panel = crate::direction::start_panel(app.is_rtl(), "calendar_side")
         .default_size(width)
         .size_range(200.0..=360.0)
         .resizable(true)

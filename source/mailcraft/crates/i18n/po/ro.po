@@ -2283,6 +2283,11 @@ msgstr "Arhivare automată"
 msgid "Automatic"
 msgstr "Automat"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Automatic (by language)"
+msgstr ""
+
 #. command label, interface
 #: crates/engine/src/cmd/auto_replies.rs crates/ui-egui/src/auto_replies.rs
 #, fuzzy
@@ -7606,6 +7611,11 @@ msgstr "Instalați automat actualizările"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
+msgid "Interface Direction"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Interface Language"
 msgstr "Limba interfeței"
@@ -7621,6 +7631,11 @@ msgstr "Dimensiunea interfeței"
 #, fuzzy
 msgid "Interface Theme"
 msgstr "Tema interfeței"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Interface direction"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -8314,6 +8329,11 @@ msgstr "1 mesaj din „{name}” care nu s-a putut descărca în {tries} rulări
 #, fuzzy
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "{count} mesaje din „{name}” care nu s-au putut descărca în {tries} rulări sunt omise; Reîncearcă mesajele omise le încearcă din nou"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Left to right"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -13769,6 +13789,11 @@ msgstr "Text formatat"
 #, fuzzy
 msgid "Right before or after: {items}"
 msgstr "Imediat înainte sau după: {items}"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Right to left"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/rules_remote.rs

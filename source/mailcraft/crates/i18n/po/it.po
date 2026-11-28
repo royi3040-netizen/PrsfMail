@@ -2280,6 +2280,11 @@ msgstr "AutoArchiviazione"
 msgid "Automatic"
 msgstr "Automatico"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Automatic (by language)"
+msgstr ""
+
 #. command label, interface
 #: crates/engine/src/cmd/auto_replies.rs crates/ui-egui/src/auto_replies.rs
 #, fuzzy
@@ -7575,6 +7580,11 @@ msgstr "Installa aggiornamenti automaticamente"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
+msgid "Interface Direction"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Interface Language"
 msgstr "Lingua dell'interfaccia"
@@ -7590,6 +7600,11 @@ msgstr "Dimensione dell'interfaccia"
 #, fuzzy
 msgid "Interface Theme"
 msgstr "Tema dell'interfaccia"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Interface direction"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -8282,6 +8297,11 @@ msgstr "Viene lasciato da parte 1 messaggio di \"{name}\" che non si è scaricat
 #, fuzzy
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "Vengono lasciati da parte {count} messaggi di \"{name}\" che non si sono scaricati in {tries} esecuzioni; Riprova i messaggi saltati li riprende"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Left to right"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -13721,6 +13741,11 @@ msgstr "Rich Text"
 #, fuzzy
 msgid "Right before or after: {items}"
 msgstr "Subito prima o dopo: {items}"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Right to left"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/rules_remote.rs

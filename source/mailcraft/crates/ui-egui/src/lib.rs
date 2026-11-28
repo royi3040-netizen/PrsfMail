@@ -98,6 +98,7 @@ pub mod credits;
 pub mod data_removal;
 pub mod date_picker;
 pub mod dates;
+mod direction;
 #[cfg(test)]
 mod dav_secrets_tests;
 #[cfg(test)]
@@ -941,6 +942,9 @@ pub struct UiState {
     pub window_places: window_places::Places,
     /// Interface language: `auto` or a language code.
     pub language: String,
+    /// PrsfMail: the interface direction, apart from the language: `auto` (right to left for a
+    /// language written that way), `rtl` or `ltr`.
+    pub direction: String,
     /// Engine preferences; the session owns them while running (see [`MailApp::prefs`]). Settings
     /// saved without them (an older install's) are read back on the engine's own, not on a new
     /// install's: an owner who never chose is not moved onto what a new install turns on (#755).
@@ -1068,6 +1072,7 @@ impl Default for UiState {
             window: None,
             window_places: Default::default(),
             language: i18n::AUTO.into(),
+            direction: i18n::AUTO.into(),
             options: fresh_options(),
             view: mailcraft_engine::ViewState::default(),
             task_account_address: String::new(),
@@ -1185,7 +1190,13 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "ui.language",
         "Interface Language",
         "File › Options",
-        r#"{"language": "auto"|"en"|"fr"|"de"|"es"|"it"|"nl"|"ro"|"hu"|"pl"|"cs"|"zh_CN"|"ka"|"pseudo"}"#,
+        r#"{"language": "auto"|"en"|"fr"|"de"|"es"|"it"|"nl"|"ro"|"hu"|"pl"|"cs"|"zh_CN"|"ka"|"he"|"pseudo"}"#,
+    ),
+    (
+        "ui.direction",
+        "Interface Direction",
+        "File › Options",
+        r#"{"direction": "auto"|"rtl"|"ltr"} — the window's direction, apart from its language: Automatic is right to left for a language written that way (Hebrew). Answers the setting and the direction in force"#,
     ),
     ("ui.interfaceSize", "Interface Size", "File › Options", r#"{"value": 80-200}"#),
     (
@@ -2954,6 +2965,13 @@ impl MailApp {
                 self.apply_language();
                 Ok(json!({"language": self.ui.language, "inForce": self.language().code()}))
             }
+            "ui.direction" => match s("direction").map(str::trim).map(str::to_ascii_lowercase).as_deref() {
+                Some(d @ ("auto" | "rtl" | "ltr")) => {
+                    self.ui.direction = d.into();
+                    Ok(json!({"direction": self.ui.direction, "rightToLeft": self.is_rtl()}))
+                }
+                _ => Err("`direction` is auto, rtl or ltr".into()),
+            },
             "ui.interfaceSize" => match p.get("value").and_then(Value::as_f64).and_then(theme::InterfaceSize::from_percent) {
                 Some(size) => {
                     self.ui.interface_size = size;
@@ -5089,6 +5107,16 @@ impl MailApp {
                 }
             }
             m => tl!(m.label()).to_string(),
+        }
+    }
+
+    /// PrsfMail: whether the window runs right to left: the owner's choice (`ui.json`'s
+    /// `direction`), and for Automatic the language's own direction.
+    pub fn is_rtl(&self) -> bool {
+        match self.ui.direction.trim() {
+            "rtl" => true,
+            "ltr" => false,
+            _ => self.language().right_to_left(),
         }
     }
 

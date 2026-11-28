@@ -74,6 +74,8 @@ pub enum Lang {
     Czech,
     ChineseSimplified,
     Georgian,
+    /// PrsfMail: Hebrew, written right to left.
+    Hebrew,
     /// Accented look-alikes of the English text, for finding text that skips translation. Set by
     /// command only; never offered.
     Pseudo,
@@ -81,7 +83,7 @@ pub enum Lang {
 
 impl Lang {
     /// Every language there is a name for (whether or not it has a catalogue yet).
-    pub const ALL: [Lang; 13] = [
+    pub const ALL: [Lang; 14] = [
         Lang::English,
         Lang::French,
         Lang::German,
@@ -94,6 +96,7 @@ impl Lang {
         Lang::Czech,
         Lang::ChineseSimplified,
         Lang::Georgian,
+        Lang::Hebrew,
         Lang::Pseudo,
     ];
 
@@ -112,6 +115,7 @@ impl Lang {
             Lang::Czech => "cs",
             Lang::ChineseSimplified => "zh_CN",
             Lang::Georgian => "ka",
+            Lang::Hebrew => "he",
             Lang::Pseudo => "pseudo",
         }
     }
@@ -153,6 +157,8 @@ impl Lang {
             "pl" => Some(Lang::Polish),
             "cs" => Some(Lang::Czech),
             "ka" => Some(Lang::Georgian),
+            // `iw` is the old code some systems still report.
+            "he" | "iw" => Some(Lang::Hebrew),
             _ => None,
         }
     }
@@ -172,6 +178,7 @@ impl Lang {
             Lang::Czech => "Čeština",
             Lang::ChineseSimplified => "简体中文",
             Lang::Georgian => "ქართული",
+            Lang::Hebrew => "עברית",
             Lang::Pseudo => "Pseudo",
         }
     }
@@ -208,10 +215,15 @@ impl Lang {
         }
     }
 
+    /// Written right to left (PrsfMail: Hebrew). The interface direction's Automatic follows it.
+    pub fn right_to_left(self) -> bool {
+        self == Lang::Hebrew
+    }
+
     /// A catalogue can be used for the interface when its glyphs are available on the target.
-    /// The browser has no system CJK fallback font yet.
+    /// The browser has no system CJK fallback font yet, and no Hebrew font yet (PrsfMail).
     fn supported_on(self, browser: bool) -> bool {
-        self.has_catalogue() && !(browser && self == Lang::ChineseSimplified)
+        self.has_catalogue() && !(browser && matches!(self, Lang::ChineseSimplified | Lang::Hebrew))
     }
 
     fn supported(self) -> bool {

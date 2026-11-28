@@ -46,7 +46,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     let frame = egui::Frame::NONE.fill(t.surface).stroke(Stroke::new(1.0, t.border));
     if let Some(task) = app.session.sel.task.and_then(|id| app.session.mailbox.tasks.get(&id).cloned()) {
         let max = (ui.available_width() - 320.0).max(260.0);
-        egui::Panel::right("task_details")
+        crate::direction::end_panel(app.is_rtl(), "task_details")
             .default_size(340.0f32.min(max))
             .size_range(260.0..=max)
             .resizable(true)
@@ -280,7 +280,7 @@ fn keyboard(app: &mut MailApp, ui: &Ui, layout: &Layout<Heading>) {
 fn filter_pane(app: &mut MailApp, ui: &mut Ui, counts: &[usize; 5]) {
     let t = Tokens::get(ui.ctx());
     let frame = egui::Frame::NONE.fill(t.panel).stroke(Stroke::new(1.0, t.border));
-    egui::Panel::left("task_filters").default_size(200.0).size_range(160.0..=320.0).resizable(true).frame(frame).show(ui, |ui| {
+    crate::direction::start_panel(app.is_rtl(), "task_filters").default_size(200.0).size_range(160.0..=320.0).resizable(true).frame(frame).show(ui, |ui| {
         crate::nav::module_foot(app, ui);
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
         ui.add_space(6.0);

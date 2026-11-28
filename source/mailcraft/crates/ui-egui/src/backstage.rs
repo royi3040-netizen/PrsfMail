@@ -25,7 +25,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     // The column of pages: the accent with its ink on a light window; in the dark a neutral
     // column, where the accent only marks the page in view.
     let (column, ink) = (t.backstage_column, t.backstage_ink);
-    egui::Panel::left("backstage_nav").exact_size(210.0).resizable(false).show_separator_line(false).frame(egui::Frame::NONE.fill(column)).show(
+    crate::direction::start_panel(app.is_rtl(), "backstage_nav").exact_size(210.0).resizable(false).show_separator_line(false).frame(egui::Frame::NONE.fill(column)).show(
         ui,
         |ui| {
             ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
@@ -821,6 +821,23 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             for l in crate::i18n::Lang::available() {
                 if ui.selectable_label(!auto && l == cur, name(l)).clicked() {
                     let _ = app.run("ui.language", json!({"language": l.code()}));
+                }
+            }
+        });
+    });
+    // PrsfMail: the window's direction, apart from its language.
+    row(ui, tl!("Interface direction"), |ui| {
+        let choices = [("auto", tl!("Automatic (by language)")), ("rtl", tl!("Right to left")), ("ltr", tl!("Left to right"))];
+        let cur = match app.ui.direction.trim() {
+            "rtl" => "rtl",
+            "ltr" => "ltr",
+            _ => "auto",
+        };
+        let shown = choices.iter().find(|(d, _)| *d == cur).map_or(choices[0].1, |(_, label)| label);
+        egui::ComboBox::from_id_salt("opt_direction").selected_text(shown).show_ui(ui, |ui| {
+            for (d, label) in choices {
+                if ui.selectable_label(d == cur, label).clicked() {
+                    let _ = app.run("ui.direction", json!({"direction": d}));
                 }
             }
         });
