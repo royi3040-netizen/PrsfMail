@@ -2131,7 +2131,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     }
     let current = if app.ui.backstage { String::new() } else { app.ui.tab.clone() };
     // The tabs and the ribbon start beside the module bar, in line with the panes under them.
-    if let Some((tab, double)) = strip(app, ui, &tabs, &current, egui::Id::unique("tabs")) {
+    if let Some((tab, double)) = strip(app, ui, &tabs, &current, egui::Id::unique("tabs"), true) {
         let _ = app.run("ui.tab", json!({"tab": tab}));
         if double && tab != "File" {
             let _ = app.run("ui.collapseRibbon", json!({}));
@@ -2153,7 +2153,7 @@ pub(crate) fn show_window(app: &mut MailApp, ui: &mut Ui, window: u64, tab: &mut
     if !tabs.contains(tab) {
         *tab = "Message";
     }
-    if let Some((chosen, _)) = strip(app, ui, &tabs, tab, egui::Id::unique(("tabs", window)))
+    if let Some((chosen, _)) = strip(app, ui, &tabs, tab, egui::Id::unique(("tabs", window)), false)
         && let Some(chosen) = tabs.iter().find(|t| **t == chosen)
     {
         *tab = chosen;
@@ -2169,8 +2169,9 @@ pub(crate) fn show_window(app: &mut MailApp, ui: &mut Ui, window: u64, tab: &mut
 }
 
 /// The row of tabs, `current` the one in view, with Search commands at its right end; `id` names
-/// its panel. The tab clicked, and whether it was a double click.
-fn strip(app: &mut MailApp, ui: &mut Ui, tabs: &[&'static str], current: &str, id: egui::Id) -> Option<(&'static str, bool)> {
+/// its panel. With `language` (the main window), the interface language and direction come right
+/// after the tabs (PrsfMail: always at hand). The tab clicked, and whether it was a double click.
+fn strip(app: &mut MailApp, ui: &mut Ui, tabs: &[&'static str], current: &str, id: egui::Id, language: bool) -> Option<(&'static str, bool)> {
     let t = Tokens::get(ui.ctx());
     let mut clicked = None;
     egui::Panel::top(id)
@@ -2206,6 +2207,10 @@ fn strip(app: &mut MailApp, ui: &mut Ui, tabs: &[&'static str], current: &str, i
                         clicked = Some((*tab, true));
                     }
                 }
+                if language {
+                    ui.add_space(16.0);
+                    language_pickers(app, ui);
+                }
                 // Search every command by name ("Tell me"), in what the tabs leave of the row: it
                 // gives way before it would cover them, to the magnifier alone and then to nothing
                 // (the Help tab has it too, #712).
@@ -2226,6 +2231,46 @@ fn strip(app: &mut MailApp, ui: &mut Ui, tabs: &[&'static str], current: &str, i
             });
         });
     clicked
+}
+
+/// PrsfMail: the interface language and direction, in the row of tabs, so they are always one
+/// click away (the same commands as File › Options › General: `ui.language`, `ui.direction`).
+fn language_pickers(app: &mut MailApp, ui: &mut Ui) {
+    ui.spacing_mut().item_spacing = vec2(6.0, 0.0);
+    let auto = app.ui.language == crate::i18n::AUTO;
+    let cur = app.language();
+    let shown = if auto { tl!("Automatic").to_string() } else { cur.picker_name() };
+    let resp = egui::ComboBox::from_id_salt("tab_language")
+        .selected_text(shown)
+        .width(110.0)
+        .show_ui(ui, |ui| {
+            if ui.selectable_label(auto, tl!("Automatic")).clicked() {
+                let _ = app.run("ui.language", json!({"language": crate::i18n::AUTO}));
+            }
+            for l in crate::i18n::Lang::available() {
+                if ui.selectable_label(!auto && l == cur, l.picker_name()).clicked() {
+                    let _ = app.run("ui.language", json!({"language": l.code()}));
+                }
+            }
+        })
+        .response
+        .on_hover_text(tl!("Language"));
+    app.hit.add("ribbonLanguage", 0, resp.rect);
+    let rtl = app.is_rtl();
+    let resp = egui::ComboBox::from_id_salt("tab_direction")
+        .selected_text(if rtl { tl!("Right to left") } else { tl!("Left to right") })
+        .width(110.0)
+        .show_ui(ui, |ui| {
+            if ui.selectable_label(!rtl, tl!("Left to right")).clicked() {
+                let _ = app.run("ui.direction", json!({"direction": "ltr"}));
+            }
+            if ui.selectable_label(rtl, tl!("Right to left")).clicked() {
+                let _ = app.run("ui.direction", json!({"direction": "rtl"}));
+            }
+        })
+        .response
+        .on_hover_text(tl!("Direction"));
+    app.hit.add("ribbonDirection", 0, resp.rect);
 }
 
 /// The commands of `tab` under the row of tabs, in the layout chosen; `id` names its panel.

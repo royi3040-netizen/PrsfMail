@@ -60,40 +60,45 @@ const ACCOUNT_DOT_ROOM: f32 = 16.0;
 /// the ribbon as well as the panes, so the window lays it out before the ribbon.
 pub fn module_bar(app: &mut MailApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
-    (if app.is_rtl() { egui::Panel::right("modules") } else { egui::Panel::left("modules") }).exact_size(RAIL_W).resizable(false).show_separator_line(false).frame(egui::Frame::NONE.fill(t.nav)).show(ui, |ui| {
-        ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-        for m in Module::ALL {
-            let (icon, id) = match m {
-                Module::Mail => ("mail", "view.mail"),
-                Module::Calendar => ("calendar", "view.calendar"),
-                Module::People => ("people", "view.people"),
-                Module::Tasks => ("tasks", "view.tasks"),
-            };
-            let (r, resp) = ui.allocate_exact_size(vec2(RAIL_W, RAIL_PITCH), Sense::click());
-            let active = app.session.view.module == m;
-            if active {
-                // The module in view: a bar at the window's edge, and its icon in the accent.
-                let bar = Rect::from_min_size(pos2(r.min.x + 6.0, r.center().y - 16.0), vec2(2.0, 32.0));
-                ui.painter().rect_filled(bar, 1.0, t.accent);
-            } else if resp.hovered() {
-                ui.painter().rect_filled(r.shrink(6.0), 4.0, if resp.is_pointer_button_down_on() { t.pressed } else { t.hover });
+    (if app.is_rtl() { egui::Panel::right("modules") } else { egui::Panel::left("modules") })
+        .exact_size(RAIL_W)
+        .resizable(false)
+        .show_separator_line(false)
+        .frame(egui::Frame::NONE.fill(t.nav))
+        .show(ui, |ui| {
+            ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
+            for m in Module::ALL {
+                let (icon, id) = match m {
+                    Module::Mail => ("mail", "view.mail"),
+                    Module::Calendar => ("calendar", "view.calendar"),
+                    Module::People => ("people", "view.people"),
+                    Module::Tasks => ("tasks", "view.tasks"),
+                };
+                let (r, resp) = ui.allocate_exact_size(vec2(RAIL_W, RAIL_PITCH), Sense::click());
+                let active = app.session.view.module == m;
+                if active {
+                    // The module in view: a bar at the window's edge, and its icon in the accent.
+                    let bar = Rect::from_min_size(pos2(r.min.x + 6.0, r.center().y - 16.0), vec2(2.0, 32.0));
+                    ui.painter().rect_filled(bar, 1.0, t.accent);
+                } else if resp.hovered() {
+                    ui.painter().rect_filled(r.shrink(6.0), 4.0, if resp.is_pointer_button_down_on() { t.pressed } else { t.hover });
+                }
+                // One colour: the icons of the bar are line drawings, lit when theirs is the module in view.
+                let ink = if active { t.accent_text } else { t.icon };
+                icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(24.0, 24.0)), icon, ink, ink);
+                let sc = crate::widgets::shortcut_text(app, id);
+                if resp.on_hover_text(format!("{} ({sc})", tl!(m.label()))).clicked() {
+                    let _ = app.run(id, json!({}));
+                }
             }
-            // One colour: the icons of the bar are line drawings, lit when theirs is the module in view.
-            let ink = if active { t.accent_text } else { t.icon };
-            icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(24.0, 24.0)), icon, ink, ink);
-            let sc = crate::widgets::shortcut_text(app, id);
-            if resp.on_hover_text(format!("{} ({sc})", tl!(m.label()))).clicked() {
-                let _ = app.run(id, json!({}));
+            // What a .pst file's notes and journal entries will be read in: kept, with no view yet.
+            for (icon, name) in [("notes", tl!("Notes")), ("journal", tl!("Journal"))] {
+                let (r, resp) = ui.allocate_exact_size(vec2(RAIL_W, RAIL_PITCH), Sense::hover());
+                let ink = t.icon.linear_multiply(0.45);
+                icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(24.0, 24.0)), icon, ink, ink);
+                resp.on_hover_text(format!("{name}: {}", tl!("Pending development")));
             }
-        }
-        // What a .pst file's notes and journal entries will be read in: kept, with no view yet.
-        for (icon, name) in [("notes", tl!("Notes")), ("journal", tl!("Journal"))] {
-            let (r, resp) = ui.allocate_exact_size(vec2(RAIL_W, RAIL_PITCH), Sense::hover());
-            let ink = t.icon.linear_multiply(0.45);
-            icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(24.0, 24.0)), icon, ink, ink);
-            resp.on_hover_text(format!("{name}: {}", tl!("Pending development")));
-        }
-    });
+        });
 }
 
 /// How deep the pane follows subfolders, and how many rows it lists for one account: a mailbox
@@ -726,24 +731,28 @@ fn pane_top(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
 /// brings it back, where the button that hid it was.
 pub fn folder_pane_strip(app: &mut MailApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
-    (if app.is_rtl() { egui::Panel::right("folders_hidden") } else { egui::Panel::left("folders_hidden") }).exact_size(STRIP_W).resizable(false).frame(egui::Frame::NONE.fill(t.canvas)).show(ui, |ui| {
-        sheet(ui.painter(), ui.max_rect(), &t);
-        ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-        ui.add_space(4.0);
-        let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW_H), Sense::hover());
-        let button = Rect::from_center_size(r.center(), vec2(20.0, 20.0));
-        let resp = ui.interact(button, ui.scope_id().with("show_pane"), Sense::click());
-        if resp.hovered() {
-            ui.painter().rect_filled(button, 4.0, if resp.is_pointer_button_down_on() { t.pressed } else { t.hover });
-        }
-        let c = button.center();
-        ui.painter()
-            .add(Shape::line(vec![pos2(c.x - 1.75, c.y - 3.4), pos2(c.x + 1.65, c.y), pos2(c.x - 1.75, c.y + 3.4)], Stroke::new(1.5, t.text)));
-        app.hit.add("folderPaneShow", 0, button);
-        if resp.on_hover_text(tl!("Show the folder pane")).clicked() {
-            let _ = app.run("view.folderPane", json!({"value": true}));
-        }
-    });
+    (if app.is_rtl() { egui::Panel::right("folders_hidden") } else { egui::Panel::left("folders_hidden") })
+        .exact_size(STRIP_W)
+        .resizable(false)
+        .frame(egui::Frame::NONE.fill(t.canvas))
+        .show(ui, |ui| {
+            sheet(ui.painter(), ui.max_rect(), &t);
+            ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
+            ui.add_space(4.0);
+            let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW_H), Sense::hover());
+            let button = Rect::from_center_size(r.center(), vec2(20.0, 20.0));
+            let resp = ui.interact(button, ui.scope_id().with("show_pane"), Sense::click());
+            if resp.hovered() {
+                ui.painter().rect_filled(button, 4.0, if resp.is_pointer_button_down_on() { t.pressed } else { t.hover });
+            }
+            let c = button.center();
+            ui.painter()
+                .add(Shape::line(vec![pos2(c.x - 1.75, c.y - 3.4), pos2(c.x + 1.65, c.y), pos2(c.x - 1.75, c.y + 3.4)], Stroke::new(1.5, t.text)));
+            app.hit.add("folderPaneShow", 0, button);
+            if resp.on_hover_text(tl!("Show the folder pane")).clicked() {
+                let _ = app.run("view.folderPane", json!({"value": true}));
+            }
+        });
 }
 
 /// The folder pane: favourites, then every account's folders.
