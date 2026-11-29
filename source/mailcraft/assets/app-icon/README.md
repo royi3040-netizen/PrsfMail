@@ -1,18 +1,17 @@
-# MailCraft app icon
+# PrsfMail app icon
 
-An **envelope that is also a calendar page**, with two ring tabs at its top, in front of two
-tilted sheets, on a rounded tile, in blue: mail, calendar and the rest of the program in one mark.
-
-The design is Martin Ball's. The SVG was drawn by hand as vectors for MailCraft (not traced, and
-nothing in it comes from any other product's icon). It is original work of the MailCraft
-contributors, under the project's licence (MIT OR Apache-2.0).
+A **sky-blue outline envelope on a dark navy rounded tile** (`#0F172A`, `#38BDF8`): design 6 of the
+20 drawn for PrsfMail, chosen by its owner. It was drawn by hand as SVG vectors for PrsfMail (not
+traced, nothing copied from another product's icon), under the project's licence (MIT OR Apache-2.0).
+MailCraft's original icon (an envelope that is also a calendar page, design: Martin Ball) stays in
+`alternates/` and `alternates/gen.py`.
 
 ## Files
 
 | Path | What |
 |---|---|
 | `source/mailcraft.svg` | The source: everything else here is written from it |
-| `alternates/calmail-{teal,violet,sunset,green,graphite}.svg` | The same drawing in other colour schemes, kept for the future and not used yet |
+| `alternates/calmail-{teal,violet,sunset,green,graphite}.svg` | MailCraft's original icon in other colour schemes, not used |
 | `alternates/gen.py` | Writes every scheme, blue included, from one template and a palette per scheme |
 | `hicolor/` | Linux: PNGs from 16 to 512 px, and the SVG as the scalable icon |
 | `mailcraft.ico` | Windows: 16 to 256 px |
