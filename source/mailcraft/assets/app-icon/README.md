@@ -6,6 +6,13 @@ traced, nothing copied from another product's icon), under the project's licence
 MailCraft's original icon (an envelope that is also a calendar page, design: Martin Ball) stays in
 `alternates/` and `alternates/gen.py`.
 
+## Mail file icon
+
+`prsfmail-document.svg` → `prsfmail-document.ico`: the icon of mail files (`.eml`, `.mbox`,
+`.mailcraft`), a page with a folded corner and the app icon's envelope. `apps/mailcraft/build.rs`
+embeds it in the exe as icon resource 2, and `packaging/windows/mailcraft.wxs` points those file
+types at it (`IconIndex="-2"`). Calendar and contact files keep the app icon.
+
 ## Files
 
 | Path | What |

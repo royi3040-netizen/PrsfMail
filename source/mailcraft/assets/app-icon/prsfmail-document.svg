@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- PrsfMail mail file icon: a page with a folded corner and the app's outline envelope. Drawn for PrsfMail. -->
+  <path d="M52 8 H164 L212 56 V236 a12 12 0 0 1 -12 12 H52 a12 12 0 0 1 -12 -12 V20 a12 12 0 0 1 12 -12 Z" fill="#FFFFFF" stroke="#C3CAD5" stroke-width="4"/>
+  <path d="M164 8 V44 a12 12 0 0 0 12 12 H212 Z" fill="#DCE3EC" stroke="#C3CAD5" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="66" y="84" width="120" height="120" rx="30" fill="#0F172A"/>
+  <rect x="86" y="118" width="80" height="56" rx="10" fill="none" stroke="#38BDF8" stroke-width="8"/>
+  <path d="M92 126 L126 152 L160 126" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -10,6 +10,7 @@
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../../assets/app-icon/mailcraft.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/prsfmail-document.ico");
     println!("cargo:rerun-if-env-changed=MAILCRAFT_REQUIRE_WINRES");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
@@ -22,6 +23,9 @@ fn main() {
         .set("LegalCopyright", "Copyright (c) the MailCraft authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "mailcraft.exe")
         .set("InternalName", "mailcraft");
+    // PrsfMail: the mail file icon (.eml, .mbox, .mailcraft), resource 2, so a file association
+    // can point at the exe with ",-2" (packaging/windows/mailcraft.wxs; as PrsfPdf does).
+    res.set_icon_with_id("../../assets/app-icon/prsfmail-document.ico", "2");
     if let Err(e) = res.compile() {
         if std::env::var_os("MAILCRAFT_REQUIRE_WINRES").is_some() {
             eprintln!("embedding Windows resources failed: {e}");
