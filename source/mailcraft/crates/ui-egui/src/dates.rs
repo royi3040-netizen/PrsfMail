@@ -24,6 +24,7 @@ fn lang() -> &'static Lang {
         Lang::Spanish => &Lang::Spanish,
         Lang::Italian => &Lang::Italian,
         Lang::Dutch => &Lang::Dutch,
+        Lang::Hebrew => &Lang::Hebrew,
         Lang::Pseudo => &Lang::Pseudo,
     }
 }
