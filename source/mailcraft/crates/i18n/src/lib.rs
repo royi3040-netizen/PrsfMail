@@ -344,6 +344,16 @@ impl Catalogue {
     pub fn rule(&self) -> Rule {
         self.rule
     }
+
+    /// The same catalogue with every translation passed through `f`.
+    pub fn map_strs(mut self, f: impl Fn(&str) -> String) -> Catalogue {
+        for m in self.messages.values_mut() {
+            for s in &mut m.strs {
+                *s = f(s);
+            }
+        }
+        self
+    }
 }
 
 /// The compiled-in catalogue of `lang`, read the first time it is asked for.
@@ -354,7 +364,26 @@ pub fn catalogue(lang: Lang) -> Option<&'static Catalogue> {
     }
     static READ: [OnceLock<Option<Catalogue>>; Lang::ALL.len()] = [const { OnceLock::new() }; Lang::ALL.len()];
     let slot = READ.get(Lang::ALL.iter().position(|l| *l == lang)?)?;
-    slot.get_or_init(|| files::FILES.iter().find(|(code, _)| *code == lang.code()).map(|(_, text)| Catalogue::parse(text))).as_ref()
+    slot.get_or_init(|| {
+        let catalogue = files::FILES.iter().find(|(code, _)| *code == lang.code()).map(|(_, text)| Catalogue::parse(text))?;
+        Some(if lang == Lang::Hebrew { catalogue.map_strs(hebrew_display) } else { catalogue })
+    })
+    .as_ref()
+}
+
+/// Hebrew as the window shows it: a zero-width non-joiner (U+200C) between "יי", "וי" and "וו",
+/// which some fonts would otherwise draw as the single Yiddish letters ײ, ױ and װ.
+pub fn hebrew_display(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut prev: Option<char> = None;
+    for c in text.chars() {
+        if matches!((prev, c), (Some('י' | 'ו'), 'י') | (Some('ו'), 'ו')) {
+            out.push('\u{200C}');
+        }
+        out.push(c);
+        prev = Some(c);
+    }
+    out
 }
 
 /// The pseudo-language form of `s`, kept so that it can be handed out as `&'static str`.
@@ -433,6 +462,19 @@ pub fn location(lang: Lang, loc: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn hebrew_keeps_yod_and_vav_pairs_apart() {
+        for word in ["קיימת", "שווה", "ויי"] {
+            let shown = hebrew_display(word);
+            assert_ne!(shown, word);
+            assert_eq!(shown.replace('\u{200C}', ""), word);
+        }
+        assert_eq!(hebrew_display("שלום"), "שלום");
+        // The whole Hebrew catalogue is shown this way.
+        let equation = Lang::Hebrew.t("Equation");
+        assert!(!equation.contains("וו") && equation.contains('\u{200C}'), "{equation}");
+    }
     use super::*;
 
     #[test]

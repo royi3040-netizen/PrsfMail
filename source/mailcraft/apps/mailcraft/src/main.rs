@@ -375,6 +375,12 @@ fn load_prefs() -> (Option<UiState>, Option<SettingsUnread>) {
     }
 }
 
+/// PrsfMail's interface on its first run (no settings file yet): Hebrew, right to left. Both are
+/// changed at any time in the tab row or in File › Options.
+fn first_run_prefs() -> UiState {
+    UiState { language: "he".into(), direction: "rtl".into(), ..UiState::default() }
+}
+
 /// A settings file that couldn't be set aside stays where it was, and this run's settings
 /// aren't saved over it.
 static PREFS_LEFT_IN_PLACE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1705,7 +1711,9 @@ fn main() -> eframe::Result {
             let ctx = cc.egui_ctx.clone();
             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
             let wayland_display = clipboard::wayland_display(cc);
-            let (first_prefs, host_updates) = (prefs.clone(), updates.clone());
+            // The opening screen already speaks Hebrew on a first run (no settings file yet).
+            let first_prefs = prefs.clone().or_else(|| prefs_enabled().then(first_run_prefs));
+            let host_updates = updates.clone();
             let build: mailcraft_ui_egui::opening::Build = Box::new(move |arrival| {
                 let (mailbox, path, unavailable, unchecked, damaged) =
                     (arrival.mailbox, arrival.path, arrival.unavailable, arrival.unchecked, arrival.damaged);
@@ -1780,7 +1788,13 @@ fn main() -> eframe::Result {
                 app.offer_graph_switch = kept && !sample;
                 match prefs {
                     Some(ui) => app.apply_prefs(ui),
-                    None => app.fresh_prefs(),
+                    None => {
+                        app.fresh_prefs();
+                        if prefs_enabled() {
+                            let first = first_run_prefs();
+                            (app.ui.language, app.ui.direction) = (first.language, first.direction);
+                        }
+                    }
                 }
                 app.settings_unread = settings_unread;
                 app.software_drawing = software;
