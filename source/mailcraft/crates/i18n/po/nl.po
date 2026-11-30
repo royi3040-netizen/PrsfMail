@@ -3680,6 +3680,11 @@ msgstr "Digitaal ondertekend, ondertekenaar niet geverifieerd"
 msgid "Direct Replies To"
 msgstr "Antwoorden rechtstreeks naar"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Direction"
+msgstr ""
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/compose.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -6015,6 +6020,11 @@ msgstr "Updates automatisch installeren"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
+msgid "Interface Direction"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Interface Language"
 msgstr "Taal van de interface"
@@ -6563,6 +6573,11 @@ msgstr ""
 #, fuzzy
 msgid "Leave this account out of this Send/Receive"
 msgstr "Dit account overslaan bij deze Verzenden/ontvangen"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Left to right"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -10587,6 +10602,11 @@ msgstr "Tekst met opmaak"
 #, fuzzy
 msgid "Right before or after: {items}"
 msgstr "Meteen ervoor of erna: {items}"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Right to left"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/rules_remote.rs
