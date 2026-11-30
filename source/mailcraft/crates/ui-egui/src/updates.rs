@@ -563,39 +563,41 @@ pub(crate) fn bar(
             bottom: 0,
         }))
         .show(ui, |ui| {
-            ui.horizontal_centered(|ui| {
-                ui.spacing_mut().item_spacing = vec2(10.0, 0.0);
-                crate::icons::paint(
-                    ui.painter(),
-                    egui::Rect::from_min_size(ui.cursor().min + vec2(0.0, 11.0), vec2(18.0, 18.0)),
-                    "info",
-                    t.icon,
-                    t.accent,
-                );
-                ui.add_space(24.0);
-                // A line too long for the window (or longer in another language) is cut short
-                // and whole on hover, so the buttons stay on screen.
-                let room = (ui.available_width() - buttons.len() as f32 * 84.0).max(80.0);
-                let font = egui::TextStyle::Body.resolve(ui.style());
-                let wide = ui.painter().layout_no_wrap(said.to_string(), font, t.text).size().x;
-                let text = egui::RichText::new(said).color(t.text);
-                if wide <= room {
-                    ui.label(text);
-                } else {
-                    ui.scope(|ui| {
-                        ui.set_max_width(room);
-                        ui.add(egui::Label::new(text).truncate()).on_hover_text(said);
-                    });
-                }
-                for (name, label, primary) in buttons {
-                    let button =
-                        if *primary { primary_button(ui, label, true) } else { ui.add(egui::Button::new(*label).min_size(vec2(64.0, 26.0))) };
-                    app.hit.add(name, 0, button.rect);
-                    if button.clicked() {
-                        clicked = Some(*name);
+            crate::rtl::page(ui, |ui| {
+                ui.horizontal_centered(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(10.0, 0.0);
+                    crate::icons::paint(
+                        ui.painter(),
+                        egui::Rect::from_min_size(ui.cursor().min + vec2(0.0, 11.0), vec2(18.0, 18.0)),
+                        "info",
+                        t.icon,
+                        t.accent,
+                    );
+                    ui.add_space(24.0);
+                    // A line too long for the window (or longer in another language) is cut short
+                    // and whole on hover, so the buttons stay on screen.
+                    let room = (ui.available_width() - buttons.len() as f32 * 84.0).max(80.0);
+                    let font = egui::TextStyle::Body.resolve(ui.style());
+                    let wide = ui.painter().layout_no_wrap(said.to_string(), font, t.text).size().x;
+                    let text = egui::RichText::new(said).color(t.text);
+                    if wide <= room {
+                        ui.label(text);
+                    } else {
+                        ui.scope(|ui| {
+                            ui.set_max_width(room);
+                            ui.add(egui::Label::new(text).truncate()).on_hover_text(said);
+                        });
                     }
-                }
-            });
+                    for (name, label, primary) in buttons {
+                        let button =
+                            if *primary { primary_button(ui, label, true) } else { ui.add(egui::Button::new(*label).min_size(vec2(64.0, 26.0))) };
+                        app.hit.add(name, 0, button.rect);
+                        if button.clicked() {
+                            clicked = Some(*name);
+                        }
+                    }
+                });
+            })
         });
     if let Some(name) = clicked {
         pressed(app, name);

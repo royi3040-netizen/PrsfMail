@@ -388,6 +388,7 @@ const SAFE: &[&str] = &[
     "ui.accent",
     "ui.lightMessages",
     "ui.language",
+    "ui.direction",
     "ui.interfaceSize",
     "ui.focusSearch",
     "ui.advancedSearch",

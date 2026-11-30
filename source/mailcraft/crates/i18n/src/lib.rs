@@ -122,7 +122,8 @@ impl Lang {
 
     /// No native speaker has reviewed its main screens yet: named "(preview)" where it is chosen.
     pub fn preview(self) -> bool {
-        matches!(self, Lang::French | Lang::German | Lang::Spanish | Lang::Italian | Lang::Dutch | Lang::Hebrew)
+        // (PrsfMail: Hebrew is translated in full, and is no preview.)
+        matches!(self, Lang::French | Lang::German | Lang::Spanish | Lang::Italian | Lang::Dutch)
     }
 
     /// Its name as the language picker shows it: in its own language, and, while it is a preview,
@@ -449,7 +450,7 @@ mod tests {
                 "Español (versión preliminar)",
                 "Italiano (anteprima)",
                 "Nederlands (voorbeeld)",
-                "עברית (תצוגה מקדימה)",
+                "עברית",
             ]
         );
         assert_eq!(Lang::from_pref("auto", Some("de_AT.UTF-8")), Lang::German);

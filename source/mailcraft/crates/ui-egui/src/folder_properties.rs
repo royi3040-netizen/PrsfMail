@@ -293,13 +293,15 @@ impl FolderProperties {
         let mut closed = escape || enter;
         let mut picked = None;
         egui::Modal::new(size_layer().id).frame(frame).backdrop_color(t.scrim).show(ctx, |ui| {
-            ui.set_width(width);
-            ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-            ui.label(RichText::new(tl!("Folder Size")).font(semibold(14.0)).color(t.text));
-            ui.add(egui::Label::new(RichText::new(name).color(t.text_dim)).truncate());
-            let (close, pick) = self.size.show(ui, &t, height);
-            closed |= close;
-            picked = pick;
+            crate::rtl::page(ui, |ui| {
+                ui.set_width(width);
+                ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
+                ui.label(RichText::new(tl!("Folder Size")).font(semibold(14.0)).color(t.text));
+                ui.add(egui::Label::new(RichText::new(name).color(t.text_dim)).truncate());
+                let (close, pick) = self.size.show(ui, &t, height);
+                closed |= close;
+                picked = pick;
+            })
         });
         // A folder removed since the table was made can't be gone to: Folder Size stays open.
         if let Some(id) = picked
@@ -503,7 +505,7 @@ fn shown_path(folders: &HashMap<Id, &Folder>, f: &Folder) -> String {
 
 /// A cell `width` wide, what is in it at the left, or at the right (a number).
 fn cell<R>(ui: &mut Ui, width: f32, right: bool, add: impl FnOnce(&mut Ui) -> R) -> R {
-    let layout = if right { egui::Layout::right_to_left(egui::Align::Center) } else { egui::Layout::left_to_right(egui::Align::Center) };
+    let layout = if right { crate::rtl::far(ui, egui::Align::Center) } else { crate::rtl::near(ui, egui::Align::Center) };
     ui.allocate_ui_with_layout(vec2(width, ROW_H), layout, |ui| {
         ui.set_width(width);
         add(ui)

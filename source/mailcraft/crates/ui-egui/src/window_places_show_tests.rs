@@ -47,6 +47,12 @@ fn backend() -> (egui::Context, Rc<RefCell<Seen>>) {
         input.viewports.insert(viewport.ids.this, child_info());
         let mut out = ctx.run_ui(input, |ui| (viewport.viewport_ui_cb)(ui));
         out.textures_delta.clear();
+        // (An egui that hands a window's own commands back from its own pass: kept as well.)
+        for (id, o) in &out.viewport_output {
+            if *id != egui::ViewportId::ROOT {
+                record.borrow_mut().commands.extend(o.commands.iter().cloned());
+            }
+        }
     });
     (ctx, seen)
 }

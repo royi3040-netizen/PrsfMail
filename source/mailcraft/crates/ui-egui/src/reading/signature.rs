@@ -118,7 +118,7 @@ pub(super) fn bar(app: &mut MailApp, ui: &mut Ui, m: &Message, place: Place, t: 
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, name));
             resp.on_hover_text(name);
             ui.add(egui::Label::new(egui::RichText::new(&lead).font(semibold(11.5)).color(t.text)).wrap());
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                 let label = if open { tl!("Hide Details") } else { tl!("Details") };
                 let resp = ui.add(egui::Button::new(egui::RichText::new(label).font(regular(11.0)).color(t.text)).small().frame(false));
                 toggle = resp.on_hover_text(tl!("Who signed this message, and the certificate")).clicked();

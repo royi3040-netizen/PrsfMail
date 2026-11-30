@@ -100,7 +100,8 @@ fn without_an_account_that_keeps_contacts_nothing_changes() {
     w.state_mut().execute("ui.dismissReminder", json!({"all": true})).unwrap();
     w.state_mut().execute("people.select", json!({"id": ours})).unwrap();
     w.run();
-    assert_eq!(w.query_all_by_role(Role::ComboBox).count(), 0);
+    // (PrsfMail: the language and direction pickers in the row of tabs are two more.)
+    assert_eq!(w.query_all_by_role(Role::ComboBox).count(), 2);
     assert!(!labelled(w.state()));
     assert_eq!(kept_in(w.state(), w.state().session.mailbox.contact(ours).unwrap()), None);
 }
@@ -110,7 +111,8 @@ fn the_choice_is_at_the_top_of_the_list() {
     let mut w = testing::window("view.people");
     add(&mut w, "work@example.org");
     show(&mut w, json!("all"));
-    assert_eq!(w.query_all_by_role(Role::ComboBox).count(), 1);
+    // (PrsfMail: the language and direction pickers in the row of tabs are two more.)
+    assert_eq!(w.query_all_by_role(Role::ComboBox).count(), 3);
 }
 
 #[test]

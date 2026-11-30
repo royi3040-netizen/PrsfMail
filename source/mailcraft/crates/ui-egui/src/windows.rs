@@ -1182,7 +1182,9 @@ fn show_native(app: &mut MailApp, ctx: &egui::Context, window: &mut Open, last: 
             place_native(app, &ctx, window, kind);
         }
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
-            close |= frame(app, ui, window, wish, closing, !inside);
+            crate::rtl::page(ui, |ui| {
+                close |= frame(app, ui, window, wish, closing, !inside);
+            })
         });
         crate::text_menu::finish(&ctx, menus);
     });
@@ -1225,7 +1227,9 @@ fn show_embedded(app: &mut MailApp, ctx: &egui::Context, window: &mut Open, behi
     let id = window.id;
     let mut close = false;
     let response = inner.show(ctx, |ui| {
-        close = frame(app, ui, window, wish, false, false);
+        crate::rtl::page(ui, |ui| {
+            close = frame(app, ui, window, wish, false, false);
+        })
     });
     if let Some(response) = response {
         app.hit.add("window", id, response.response.rect);
@@ -1258,7 +1262,9 @@ fn contents(app: &mut MailApp, ui: &mut Ui, id: u64, what: &mut What, own_keys: 
             // window, apart from the same message in the reading pane.
             let scope = app.hit.scope(id);
             egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
-                crate::reading::show_message(app, ui, &m, Place::Window(id));
+                crate::rtl::page(ui, |ui| {
+                    crate::reading::show_message(app, ui, &m, Place::Window(id));
+                })
             });
             app.hit.scope(scope);
             if close { Verdict::Close } else { Verdict::Stay }
@@ -1272,7 +1278,9 @@ fn contents(app: &mut MailApp, ui: &mut Ui, id: u64, what: &mut What, own_keys: 
                 .show(ui, |ui| asked = crate::opened_message::bar(app, ui));
             let scope = app.hit.scope(id);
             egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
-                crate::reading::show_file_message(app, ui, &m, Place::Window(id));
+                crate::rtl::page(ui, |ui| {
+                    crate::reading::show_file_message(app, ui, &m, Place::Window(id));
+                })
             });
             app.hit.scope(scope);
             if asked.save {
@@ -2001,9 +2009,11 @@ mod tests {
                     }
                     // As `show_native` has it: the form in the window's central panel.
                     egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
-                        shown.foot = ui.max_rect().max.y;
-                        shown.app.hit.clear();
-                        contents(&mut shown.app, ui, 7, &mut shown.what, shown.fill, None);
+                        crate::rtl::page(ui, |ui| {
+                            shown.foot = ui.max_rect().max.y;
+                            shown.app.hit.clear();
+                            contents(&mut shown.app, ui, 7, &mut shown.what, shown.fill, None);
+                        })
                     });
                 },
                 state,

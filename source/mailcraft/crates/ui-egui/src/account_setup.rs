@@ -25,7 +25,7 @@ mod help;
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::time::Duration;
 
-use egui::{Align, Align2, Layout, Margin, Rect, Response, RichText, Role, Sense, Stroke, StrokeKind, TextEdit, Ui, WidgetInfo, pos2, vec2};
+use egui::{Align, Align2, Margin, Rect, Response, RichText, Role, Sense, Stroke, StrokeKind, TextEdit, Ui, WidgetInfo, pos2, vec2};
 use mailcraft_model::{Account, AccountKind, Directory, Id, KeepOffline, OAuth, OAuthProvider, Rgb, Security, Server, provider};
 use serde_json::{Map, Value, json};
 
@@ -2021,7 +2021,7 @@ impl AccountSetup {
         let (mut done, mut another) = (false, false);
         strip(ui, self.page, |ui| {
             done = button(ui, tl!("Done"), true, true).clicked();
-            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+            ui.with_layout(crate::rtl::near(ui, Align::Center), |ui| {
                 ui.add_space(f32::from(PAD));
                 another = ui.link(tl!("Add another account")).clicked();
             });
@@ -2393,7 +2393,7 @@ fn problem(ui: &mut Ui, message: &str) {
 /// has the keyboard doesn't hand it to the next page's.
 fn strip(ui: &mut Ui, page_in_view: Page, add: impl FnOnce(&mut Ui)) {
     ui.add_space(6.0);
-    ui.allocate_ui_with_layout(vec2(ui.available_width().max(0.0), 30.0), Layout::right_to_left(Align::Center), |ui| {
+    ui.allocate_ui_with_layout(vec2(ui.available_width().max(0.0), 30.0), crate::rtl::far(ui, Align::Center), |ui| {
         ui.add_space(f32::from(PAD));
         ui.push_id(page_in_view, add);
     });

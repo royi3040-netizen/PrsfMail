@@ -31,60 +31,77 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
         .show_separator_line(false)
         .frame(egui::Frame::NONE.fill(column))
         .show(ui, |ui| {
-            ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
-            ui.add_space(top + 10.0);
-            // Back to the mailbox.
-            let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::click());
-            if resp.hovered() {
-                ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 5.0, ink.linear_multiply(0.14));
-            }
-            icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 28.0, r.center().y), vec2(18.0, 18.0)), "previous", ink, ink);
-            ui.painter().text(pos2(r.min.x + 48.0, r.center().y), Align2::LEFT_CENTER, tl!("Back"), semibold(13.5), ink);
-            if resp.clicked() {
-                let _ = app.run("ui.backstage", json!({"value": false}));
-            }
-            ui.add_space(10.0);
-            for (code, label, icon) in PAGES {
-                let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 36.0), Sense::click());
-                let active = app.ui.backstage_page == *code;
-                if active {
-                    ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 6.0, t.accent_soft);
-                } else if resp.hovered() {
-                    ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 6.0, t.hover);
-                }
-                let ink = if active { t.accent_soft_text } else { ink };
-                if active {
-                    ui.painter().rect_filled(Rect::from_min_size(pos2(r.min.x + 8.0, r.center().y - 9.0), vec2(3.0, 18.0)), 1.5, t.backstage_mark);
-                }
-                icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 28.0, r.center().y), vec2(16.0, 16.0)), icon, ink, ink);
-                ui.painter().text(
-                    pos2(r.min.x + 48.0, r.center().y),
-                    Align2::LEFT_CENTER,
-                    tl!(label),
-                    if active { semibold(13.0) } else { regular(13.0) },
-                    ink,
-                );
+            crate::rtl::page(ui, |ui| {
+                ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
+                ui.add_space(top + 10.0);
+                // Back to the mailbox.
+                let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::click());
+                crate::rtl::mirrored(ui, r, |ui| {
+                    if resp.hovered() {
+                        ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 5.0, ink.linear_multiply(0.14));
+                    }
+                    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 28.0, r.center().y), vec2(18.0, 18.0)), "previous", ink, ink);
+                    ui.painter().text(pos2(r.min.x + 48.0, r.center().y), Align2::LEFT_CENTER, tl!("Back"), semibold(13.5), ink);
+                });
                 if resp.clicked() {
-                    let _ = app.run("ui.backstage", json!({"value": true, "page": code}));
+                    let _ = app.run("ui.backstage", json!({"value": false}));
                 }
-            }
+                ui.add_space(10.0);
+                for (code, label, icon) in PAGES {
+                    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 36.0), Sense::click());
+                    let mirror = crate::rtl::Mirror::begin(ui, r);
+                    let active = app.ui.backstage_page == *code;
+                    if active {
+                        ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 6.0, t.accent_soft);
+                    } else if resp.hovered() {
+                        ui.painter().rect_filled(r.shrink2(vec2(8.0, 2.0)), 6.0, t.hover);
+                    }
+                    let ink = if active { t.accent_soft_text } else { ink };
+                    if active {
+                        ui.painter().rect_filled(
+                            Rect::from_min_size(pos2(r.min.x + 8.0, r.center().y - 9.0), vec2(3.0, 18.0)),
+                            1.5,
+                            t.backstage_mark,
+                        );
+                    }
+                    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 28.0, r.center().y), vec2(16.0, 16.0)), icon, ink, ink);
+                    ui.painter().text(
+                        pos2(r.min.x + 48.0, r.center().y),
+                        Align2::LEFT_CENTER,
+                        tl!(label),
+                        if active { semibold(13.0) } else { regular(13.0) },
+                        ink,
+                    );
+                    if let Some(m) = mirror {
+                        m.end(ui);
+                    }
+                    if resp.clicked() {
+                        let _ = app.run("ui.backstage", json!({"value": true, "page": code}));
+                    }
+                }
+            })
         });
     egui::CentralPanel::default()
         .frame(egui::Frame::NONE.fill(t.surface).inner_margin(egui::Margin { left: 36, right: 36, top: 24, bottom: 24 }))
         .show(ui, |ui| {
-            ui.add_space(top);
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                // Never more than is on screen: egui would lay the page out wider and cut it off.
-                ui.set_max_width(ui.available_width().min(760.0));
-                ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-                match app.ui.backstage_page.as_str() {
-                    "open" => open(app, ui, &t),
-                    "options" => options(app, ui, &t),
-                    "signatures" => crate::signatures::page(app, ui, &t),
-                    "about" => about(app, ui, &t),
-                    _ => info(app, ui, &t),
-                }
-            });
+            crate::rtl::page(ui, |ui| {
+                ui.add_space(top);
+                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                    ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
+                    crate::rtl::page(ui, |ui| {
+                        // Never more than is on screen: egui would lay the page out wider and cut it off.
+                        // (Inside the page, so that right to left the column keeps to the right.)
+                        ui.set_max_width(ui.available_width().min(760.0));
+                        match app.ui.backstage_page.as_str() {
+                            "open" => open(app, ui, &t),
+                            "options" => options(app, ui, &t),
+                            "signatures" => crate::signatures::page(app, ui, &t),
+                            "about" => about(app, ui, &t),
+                            _ => info(app, ui, &t),
+                        }
+                    });
+                });
+            })
         });
 }
 
@@ -101,10 +118,12 @@ fn section(ui: &mut Ui, text: &str, t: &Tokens) {
 /// A wide button with an icon, a title and a line of explanation; `true` when clicked.
 fn tile(ui: &mut Ui, icon: &str, title: &str, detail: &str, t: &Tokens) -> bool {
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width().min(560.0), 52.0), Sense::click());
-    ui.painter().rect(r, 6.0, if resp.hovered() { t.hover } else { t.panel }, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 26.0, r.center().y), vec2(24.0, 24.0)), icon, t.icon, t.accent);
-    ui.painter().text(pos2(r.min.x + 52.0, r.min.y + 18.0), Align2::LEFT_CENTER, title, semibold(13.0), t.text);
-    crate::theme::paint_clipped(ui.painter(), pos2(r.min.x + 52.0, r.min.y + 36.0), r.width() - 64.0, detail, regular(11.5), t.text_dim);
+    crate::rtl::mirrored(ui, r, |ui| {
+        ui.painter().rect(r, 6.0, if resp.hovered() { t.hover } else { t.panel }, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+        icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 26.0, r.center().y), vec2(24.0, 24.0)), icon, t.icon, t.accent);
+        ui.painter().text(pos2(r.min.x + 52.0, r.min.y + 18.0), Align2::LEFT_CENTER, title, semibold(13.0), t.text);
+        crate::theme::paint_clipped(ui.painter(), pos2(r.min.x + 52.0, r.min.y + 36.0), r.width() - 64.0, detail, regular(11.5), t.text_dim);
+    });
     resp.clicked()
 }
 

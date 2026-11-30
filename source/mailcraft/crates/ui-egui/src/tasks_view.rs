@@ -281,54 +281,56 @@ fn filter_pane(app: &mut MailApp, ui: &mut Ui, counts: &[usize; 5]) {
     let t = Tokens::get(ui.ctx());
     let frame = egui::Frame::NONE.fill(t.panel).stroke(Stroke::new(1.0, t.border));
     egui::Panel::left("task_filters").default_size(200.0).size_range(160.0..=320.0).resizable(true).frame(frame).show(ui, |ui| {
-        ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-        ui.add_space(6.0);
-        widgets::pane_heading(ui, tl!("My Tasks"));
-        let accounts = tasks_remote::task_accounts(&app.session.mailbox);
-        if !accounts.is_empty() {
-            ui.add_space(2.0);
-            let shown = tasks::shown_account(&app.session);
-            if let Some(choice) = widgets::account_choice(ui, &app.session.mailbox, &accounts, shown) {
-                let _ = app.run("view.taskAccount", json!({"value": choice.code()}));
-            }
+        crate::rtl::page(ui, |ui| {
+            ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
             ui.add_space(6.0);
-        }
-        for (filter, count) in TaskFilter::ALL.into_iter().zip(counts.iter().copied()) {
-            let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
-            let current = app.session.view.task_filter == filter;
-            let row = r.shrink2(vec2(4.0, 1.0));
-            if current {
-                ui.painter().rect_filled(row, 4.0, t.selection);
-            } else if resp.hovered() {
-                ui.painter().rect_filled(row, 4.0, t.hover);
+            widgets::pane_heading(ui, tl!("My Tasks"));
+            let accounts = tasks_remote::task_accounts(&app.session.mailbox);
+            if !accounts.is_empty() {
+                ui.add_space(2.0);
+                let shown = tasks::shown_account(&app.session);
+                if let Some(choice) = widgets::account_choice(ui, &app.session.mailbox, &accounts, shown) {
+                    let _ = app.run("view.taskAccount", json!({"value": choice.code()}));
+                }
+                ui.add_space(6.0);
             }
-            icons::paint(
-                ui.painter(),
-                Rect::from_center_size(pos2(r.min.x + 22.0, r.center().y), vec2(16.0, 16.0)),
-                filter_icon(filter),
-                t.icon,
-                t.accent,
-            );
-            // What is late is worth a second look.
-            let warn = filter == TaskFilter::Overdue && count > 0;
-            let number = if count > 0 { count.to_string() } else { String::new() };
-            let number_w = ui
-                .painter()
-                .text(pos2(r.max.x - 14.0, r.center().y), Align2::RIGHT_CENTER, &number, semibold(11.5), if warn { t.red } else { t.text_dim })
-                .width();
-            let x = r.min.x + 38.0;
-            paint_clipped(
-                ui.painter(),
-                pos2(x, r.center().y),
-                (r.max.x - 22.0 - number_w - x).max(0.0),
-                tl!(filter.label()),
-                if current { semibold(12.5) } else { regular(12.5) },
-                t.text,
-            );
-            if resp.clicked() {
-                let _ = app.run("view.taskFilter", json!({"value": filter}));
+            for (filter, count) in TaskFilter::ALL.into_iter().zip(counts.iter().copied()) {
+                let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
+                let current = app.session.view.task_filter == filter;
+                let row = r.shrink2(vec2(4.0, 1.0));
+                if current {
+                    ui.painter().rect_filled(row, 4.0, t.selection);
+                } else if resp.hovered() {
+                    ui.painter().rect_filled(row, 4.0, t.hover);
+                }
+                icons::paint(
+                    ui.painter(),
+                    Rect::from_center_size(pos2(r.min.x + 22.0, r.center().y), vec2(16.0, 16.0)),
+                    filter_icon(filter),
+                    t.icon,
+                    t.accent,
+                );
+                // What is late is worth a second look.
+                let warn = filter == TaskFilter::Overdue && count > 0;
+                let number = if count > 0 { count.to_string() } else { String::new() };
+                let number_w = ui
+                    .painter()
+                    .text(pos2(r.max.x - 14.0, r.center().y), Align2::RIGHT_CENTER, &number, semibold(11.5), if warn { t.red } else { t.text_dim })
+                    .width();
+                let x = r.min.x + 38.0;
+                paint_clipped(
+                    ui.painter(),
+                    pos2(x, r.center().y),
+                    (r.max.x - 22.0 - number_w - x).max(0.0),
+                    tl!(filter.label()),
+                    if current { semibold(12.5) } else { regular(12.5) },
+                    t.text,
+                );
+                if resp.clicked() {
+                    let _ = app.run("view.taskFilter", json!({"value": filter}));
+                }
             }
-        }
+        })
     });
 }
 
@@ -628,11 +630,11 @@ fn details(app: &mut MailApp, ui: &mut Ui, task: &Task) {
             ui.spacing_mut().item_spacing = vec2(6.0, 4.0);
             // The title, with Close on the right.
             ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
+                ui.with_layout(crate::rtl::far(ui, egui::Align::Min), |ui| {
                     if widgets::icon_button(ui, "close", tl!("Close"), 13.0, true).clicked() {
                         let _ = app.run("tasks.select", json!({"id": null}));
                     }
-                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+                    ui.with_layout(crate::rtl::near(ui, egui::Align::Min), |ui| {
                         let title = RichText::new(shown_title(task)).font(semibold(16.0)).color(if done { t.text_dim } else { t.text });
                         ui.add(egui::Label::new(if done { title.strikethrough() } else { title }).wrap());
                     });

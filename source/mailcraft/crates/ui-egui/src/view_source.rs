@@ -55,7 +55,7 @@ pub(crate) fn show(ui: &mut Ui, source: &Source, t: &Tokens) -> bool {
         });
     });
     ui.add_space(4.0);
-    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+    ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
         if ui.add(egui::Button::new(tl!("Close")).min_size(vec2(72.0, 26.0))).clicked() {
             close = true;
         }

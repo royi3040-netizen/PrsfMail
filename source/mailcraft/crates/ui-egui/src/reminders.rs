@@ -421,7 +421,7 @@ fn paint(ui: &mut egui::Ui, class: egui::ViewportClass, shared: &Mutex<Shared>) 
                 }
             });
             ui.data_mut(|d| d.insert_temp(egui::Id::unique("reminder_snooze"), minutes));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                 if ui.button(tl!("Dismiss All")).clicked() {
                     done.push(Action::DismissAll);
                 }

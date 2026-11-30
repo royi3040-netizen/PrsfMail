@@ -226,7 +226,7 @@ impl ImportTree {
                         let path = f.get("path").and_then(Value::as_str).unwrap_or("");
                         let n = f.get("added").and_then(Value::as_u64).unwrap_or(0);
                         ui.horizontal(|ui| {
-                            ui.allocate_ui_with_layout(vec2(WIDTH - 130.0, 18.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.allocate_ui_with_layout(vec2(WIDTH - 130.0, 18.0), crate::rtl::near(ui, egui::Align::Center), |ui| {
                                 ui.add(egui::Label::new(path).truncate());
                             });
                             ui.label(RichText::new(tln!(n, "{n} message", "{n} messages")).color(t.text_dim));

@@ -158,6 +158,7 @@ pub mod reading;
 mod reminders;
 mod report_problem;
 pub mod ribbon;
+mod rtl;
 pub mod rule_sync;
 #[cfg(test)]
 mod rule_sync_tests;
@@ -4690,6 +4691,12 @@ impl MailApp {
         if self.applied_theme != Some((preference, choice)) {
             theme::apply(ctx, preference, &choice);
             self.applied_theme = Some((preference, choice));
+        }
+        // Right to left: egui's own chrome is mirrored (scroll bars, submenus, collapsing
+        // triangles, a checkbox and its label) and paragraphs start at the right.
+        let rtl = self.is_rtl();
+        if ctx.global_style().right_to_left != rtl {
+            ctx.all_styles_mut(|s| s.right_to_left = rtl);
         }
         let zoom = self.ui.interface_size.zoom_factor();
         if ctx.zoom_factor() != zoom {
