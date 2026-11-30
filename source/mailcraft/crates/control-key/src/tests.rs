@@ -37,6 +37,19 @@ fn bridge_finds_the_key_the_app_wrote() {
 fn settings_dir_is_the_apps_folder() {
     if let Some(d) = settings_dir() {
         let name = d.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        assert!(name == "mailcraft" || name == "MailCraft", "{}", d.display());
+        assert_eq!(name, FOLDER, "PrsfMail keeps its own folder: {}", d.display());
+    }
+}
+
+#[test]
+fn each_user_gets_a_safe_folder_beside_the_program() {
+    let program = Path::new("/programs/PrsfMail");
+    assert_eq!(user_dir_in(program, "Roy"), program.join("Data").join("Roy"));
+    assert_ne!(user_dir_in(program, "Roy"), user_dir_in(program, "Dana"));
+    // A name can't climb out of the Data folder or be empty.
+    for bad in ["..", "../x", "a/b", "a\\b", "", "   "] {
+        let dir = user_dir_in(program, bad);
+        assert!(dir.starts_with(program.join("Data")) && dir != program.join("Data"), "{bad:?} → {}", dir.display());
+        assert_eq!(dir.parent(), Some(program.join("Data").as_path()), "{bad:?}");
     }
 }

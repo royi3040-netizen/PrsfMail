@@ -13,20 +13,63 @@ mod proof_tests;
 #[cfg(test)]
 mod tests;
 
-/// The app's settings folder (preferences, logs, key files): macOS
-/// `~/Library/Application Support/MailCraft`, Windows `%APPDATA%\MailCraft`, otherwise
-/// `$XDG_CONFIG_HOME/mailcraft` or `~/.config/mailcraft`.
+/// PrsfMail's own folder name, so it never shares data with an installed MailCraft.
+pub const FOLDER: &str = if cfg!(any(windows, target_os = "macos")) { "PrsfMail" } else { "prsfmail" };
+
+/// The folder beside the program that holds every user's data (Windows).
+pub const DATA: &str = "Data";
+
+/// The app's settings folder (preferences, logs, key files, the mailbox).
+///
+/// Windows: `<program folder>\Data\<user>\PrsfMail`, one folder per Windows user beside
+/// `PrsfMail.exe`; only when the program folder can't be written to (an installed copy in
+/// Program Files) `%APPDATA%\PrsfMail`. macOS `~/Library/Application Support/PrsfMail`,
+/// otherwise `$XDG_CONFIG_HOME/prsfmail` or `~/.config/prsfmail`.
 pub fn settings_dir() -> Option<PathBuf> {
     if cfg!(target_os = "macos") {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/MailCraft"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support").join(FOLDER))
     } else if cfg!(windows) {
-        std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("MailCraft"))
+        program_user_dir().map(|u| u.join(FOLDER)).or_else(|| std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(FOLDER)))
     } else {
         std::env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
-            .map(|c| c.join("mailcraft"))
+            .map(|c| c.join(FOLDER))
     }
+}
+
+/// This Windows user's folder beside the program (`<program folder>\Data\<user>`), or `None`
+/// off Windows or when the program folder can't be written to. Worked out once per run.
+pub fn program_user_dir() -> Option<PathBuf> {
+    static DIR: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        if !cfg!(windows) {
+            return None;
+        }
+        let exe = std::env::current_exe().ok()?;
+        let user = std::env::var("USERNAME").unwrap_or_default();
+        let dir = user_dir_in(exe.parent()?, &user);
+        writable(&dir).then_some(dir)
+    })
+    .clone()
+}
+
+/// `<program>/Data/<user>`, with the user's name kept to characters safe in a folder name.
+pub fn user_dir_in(program: &Path, user: &str) -> PathBuf {
+    let safe: String = user.chars().filter(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | ' ' | '.')).collect();
+    let safe = safe.trim().trim_matches('.').trim();
+    program.join(DATA).join(if safe.is_empty() { "user" } else { safe })
+}
+
+/// Whether `dir` exists (made if needed) and a file can be written in it.
+fn writable(dir: &Path) -> bool {
+    if std::fs::create_dir_all(dir).is_err() {
+        return false;
+    }
+    let probe = dir.join(format!(".write-test-{}", std::process::id()));
+    let ok = std::fs::write(&probe, b"").is_ok();
+    let _ = std::fs::remove_file(&probe);
+    ok
 }
 
 /// `<settings>/control-key.local-<port>`: named by the port the app listens on, so a bridge that
