@@ -4,7 +4,7 @@
 //! with the system's program for their kind.
 //!
 //! ```text
-//! <cache>/MailCraft/Attachments/      this user's cache folder (Windows %LOCALAPPDATA%,
+//! <cache>/PrsfMail/Attachments/      this user's cache folder (Windows %LOCALAPPDATA%,
 //!                                     macOS ~/Library/Caches, elsewhere $XDG_CACHE_HOME or ~/.cache);
 //!                                     only this user may read it
 //!     <process>-<time>/               one per run of MailCraft, removed when it quits
@@ -45,6 +45,10 @@ const DEPTH: usize = 3;
 
 /// The folder for all runs: in this user's cache folder.
 pub fn base() -> Option<PathBuf> {
+    // Windows: beside the program, in this user's own folder (`Data\<user>\Cache`).
+    if let Some(user) = mailcraft_control_key::program_user_dir() {
+        return Some(user.join("Cache").join(mailcraft_control_key::FOLDER).join("Attachments"));
+    }
     let cache = if cfg!(windows) {
         std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
     } else if cfg!(target_os = "macos") {
@@ -55,7 +59,7 @@ pub fn base() -> Option<PathBuf> {
             .filter(|p| p.is_absolute())
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
     }?;
-    cache.is_absolute().then(|| cache.join("MailCraft").join("Attachments"))
+    cache.is_absolute().then(|| cache.join(mailcraft_control_key::FOLDER).join("Attachments"))
 }
 
 /// The files opened in this run: where they go, and how many there have been.

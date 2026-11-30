@@ -11,20 +11,63 @@ pub mod proof;
 #[cfg(test)]
 mod proof_tests;
 
-/// The app's settings folder (preferences, logs, key files): macOS
-/// `~/Library/Application Support/MailCraft`, Windows `%APPDATA%\MailCraft`, otherwise
-/// `$XDG_CONFIG_HOME/mailcraft` or `~/.config/mailcraft`.
+/// PrsfMail's own folder name, so it never shares data with an installed MailCraft.
+pub const FOLDER: &str = if cfg!(any(windows, target_os = "macos")) { "PrsfMail" } else { "prsfmail" };
+
+/// The folder beside the program that holds every user's data (Windows).
+pub const DATA: &str = "Data";
+
+/// The app's settings folder (preferences, logs, key files, the mailbox).
+///
+/// Windows: `<program folder>\Data\<user>\PrsfMail`, one folder per Windows user beside
+/// `PrsfMail.exe`; only when the program folder can't be written to (an installed copy in
+/// Program Files) `%APPDATA%\PrsfMail`. macOS `~/Library/Application Support/PrsfMail`,
+/// otherwise `$XDG_CONFIG_HOME/prsfmail` or `~/.config/prsfmail`.
 pub fn settings_dir() -> Option<PathBuf> {
     if cfg!(target_os = "macos") {
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/MailCraft"))
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support").join(FOLDER))
     } else if cfg!(windows) {
-        std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("MailCraft"))
+        program_user_dir().map(|u| u.join(FOLDER)).or_else(|| std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(FOLDER)))
     } else {
         std::env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
-            .map(|c| c.join("mailcraft"))
+            .map(|c| c.join(FOLDER))
     }
+}
+
+/// This Windows user's folder beside the program (`<program folder>\Data\<user>`), or `None`
+/// off Windows or when the program folder can't be written to. Worked out once per run.
+pub fn program_user_dir() -> Option<PathBuf> {
+    static DIR: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        if !cfg!(windows) {
+            return None;
+        }
+        let exe = std::env::current_exe().ok()?;
+        let user = std::env::var("USERNAME").unwrap_or_default();
+        let dir = user_dir_in(exe.parent()?, &user);
+        writable(&dir).then_some(dir)
+    })
+    .clone()
+}
+
+/// `<program>/Data/<user>`, with the user's name kept to characters safe in a folder name.
+pub fn user_dir_in(program: &Path, user: &str) -> PathBuf {
+    let safe: String = user.chars().filter(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | ' ' | '.')).collect();
+    let safe = safe.trim().trim_matches('.').trim();
+    program.join(DATA).join(if safe.is_empty() { "user" } else { safe })
+}
+
+/// Whether `dir` exists (made if needed) and a file can be written in it.
+fn writable(dir: &Path) -> bool {
+    if std::fs::create_dir_all(dir).is_err() {
+        return false;
+    }
+    let probe = dir.join(format!(".write-test-{}", std::process::id()));
+    let ok = std::fs::write(&probe, b"").is_ok();
+    let _ = std::fs::remove_file(&probe);
+    ok
 }
 
 /// The `instance-id=` value of a `/.flatpak-info` file, only when it is `[A-Za-z0-9_-]+` (it
@@ -71,6 +114,19 @@ mod tests {
     }
 
     #[test]
+    fn each_user_gets_a_safe_folder_beside_the_program() {
+        let program = Path::new("/programs/PrsfMail");
+        assert_eq!(user_dir_in(program, "Roy"), program.join("Data").join("Roy"));
+        assert_ne!(user_dir_in(program, "Roy"), user_dir_in(program, "Dana"));
+        // A name can't climb out of the Data folder or be empty.
+        for bad in ["..", "../x", "a/b", "a\\b", "", "   "] {
+            let dir = user_dir_in(program, bad);
+            assert!(dir.starts_with(program.join("Data")) && dir != program.join("Data"), "{bad:?} → {}", dir.display());
+            assert_eq!(dir.parent(), Some(program.join("Data").as_path()), "{bad:?}");
+        }
+    }
+
+    #[test]
     fn key_file_per_instance() {
         let dir = Path::new("/settings/mailcraft");
         assert_eq!(key_path_for(dir, Some("1234"), 7981), dir.join("control-key.1234"));
@@ -85,7 +141,7 @@ mod tests {
     fn settings_dir_is_the_apps_folder() {
         if let Some(d) = settings_dir() {
             let name = d.file_name().and_then(|n| n.to_str()).unwrap_or("");
-            assert!(name == "mailcraft" || name == "MailCraft", "{}", d.display());
+            assert_eq!(name, FOLDER, "{}", d.display());
         }
     }
 }

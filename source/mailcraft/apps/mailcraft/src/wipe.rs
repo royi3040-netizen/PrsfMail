@@ -5,8 +5,8 @@
 //! entries first (`mailcraft_ui_egui::data_removal`); this is the host's part, the folders.
 //!
 //! ```text
-//! <settings>/                   (mailcraft_control_key::settings_dir: %APPDATA%\MailCraft,
-//!                                ~/Library/Application Support/MailCraft, ~/.config/mailcraft)
+//! <settings>/                   (mailcraft_control_key::settings_dir: <program>\Data\<user>\PrsfMail
+//!                                or %APPDATA%\PrsfMail, ~/Library/Application Support/PrsfMail, ~/.config/prsfmail)
 //!     mailbox.mailcraft…        the mailbox, its content folder, its word index
 //!     ui.json, logs/, pictures/ the settings, the logs, the downloaded pictures
 //!     updates/ …                the update's downloads and the version kept to go back to
@@ -77,16 +77,12 @@ impl Roots {
     pub fn of_this_program() -> Roots {
         let mut roots = Roots::default();
         if let Some(settings) = mailcraft_control_key::settings_dir() {
-            roots.list.push(Root {
-                path: settings.clone(),
-                name: if cfg!(any(windows, target_os = "macos")) { "MailCraft" } else { "mailcraft" },
-                itself: true,
-            });
+            roots.list.push(Root { path: settings.clone(), name: mailcraft_control_key::FOLDER, itself: true });
             roots.settings = Some(settings);
         }
         if let Some(attachments) = crate::opened_files::base() {
             if let Some(cache) = attachments.parent() {
-                roots.parents.push(Root { path: cache.to_path_buf(), name: "MailCraft", itself: true });
+                roots.parents.push(Root { path: cache.to_path_buf(), name: mailcraft_control_key::FOLDER, itself: true });
             }
             roots.list.push(Root { path: attachments, name: "Attachments", itself: true });
         }
