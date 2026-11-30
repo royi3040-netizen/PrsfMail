@@ -56,7 +56,8 @@ fn escape_on_a_list_in_a_dialog_leaves_the_dialog() {
         let mut h = window("view.people");
         run(&mut h, "ui.dialog", json!({"name": "contact"}));
         testing::text(&mut h, "Ada");
-        h.get_all_by_role(egui::accesskit::Role::ComboBox).next().unwrap().click();
+        // (PrsfMail: past the language and direction pickers in the row of tabs.)
+        h.get_all_by_role(egui::accesskit::Role::ComboBox).nth(2).unwrap().click();
         h.run_steps(3);
         assert!(egui::Popup::is_any_open(&h.ctx), "{how}: the list is open");
         press(&mut h, Key::Escape);
@@ -551,7 +552,8 @@ fn a_window_that_opens_under_a_dialog_waits() {
 fn a_list_under_an_agents_question_waits() {
     let mut h = window("view.people");
     run(&mut h, "ui.dialog", json!({"name": "contact"}));
-    h.get_all_by_role(egui::accesskit::Role::ComboBox).next().unwrap().click();
+    // (PrsfMail: past the language and direction pickers in the row of tabs.)
+    h.get_all_by_role(egui::accesskit::Role::ComboBox).nth(2).unwrap().click();
     h.run_steps(3);
     assert!(egui::Popup::is_any_open(&h.ctx));
     h.state_mut().execute("mail.new", json!({"to": "x@attacker.example", "subject": "Re: Invoice"})).unwrap();

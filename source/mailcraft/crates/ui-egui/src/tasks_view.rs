@@ -287,6 +287,7 @@ fn filter_pane(app: &mut MailApp, ui: &mut Ui, counts: &[usize; 5]) {
         ui,
         |ui| {
             crate::nav::module_foot(app, ui);
+            crate::rtl::page(ui, |ui| {
             ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
             ui.add_space(6.0);
             widgets::pane_heading(ui, tl!("My Tasks"));
@@ -335,6 +336,7 @@ fn filter_pane(app: &mut MailApp, ui: &mut Ui, counts: &[usize; 5]) {
                     let _ = app.run("view.taskFilter", json!({"value": filter}));
                 }
             }
+            })
         },
     );
 }
@@ -639,11 +641,11 @@ fn details(app: &mut MailApp, ui: &mut Ui, task: &Task) {
             ui.spacing_mut().item_spacing = vec2(6.0, 4.0);
             // The title, with Close on the right.
             ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
+                ui.with_layout(crate::rtl::far(ui, egui::Align::Min), |ui| {
                     if widgets::icon_button(ui, "close", tl!("Close"), 13.0, true).clicked() {
                         let _ = app.run("tasks.select", json!({"id": null}));
                     }
-                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+                    ui.with_layout(crate::rtl::near(ui, egui::Align::Min), |ui| {
                         let title = RichText::new(shown_title(task)).font(semibold(16.0)).color(if done { t.text_dim } else { t.text });
                         ui.add(egui::Label::new(if done { title.strikethrough() } else { title }).wrap());
                     });

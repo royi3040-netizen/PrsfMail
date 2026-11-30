@@ -116,6 +116,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
         side_pane(app, ui);
     }
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
+        crate::rtl::page(ui, |ui| {
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
         let mut frame = Frame::begin(ui);
         header(app, ui);
@@ -156,6 +157,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
             d.insert_temp(egui::Id::unique(ZONES_ID), frame.zones);
             d.insert_temp(egui::Id::unique(KEYS_ID), free);
         });
+        })
     });
 }
 
@@ -505,7 +507,7 @@ fn slot_entry(app: &mut MailApp, ui: &mut Ui, rect: Rect, slot: &mut Slot, mark:
         ui.memory_mut(|m| m.request_focus(entry));
     }
     let inner = Rect::from_min_max(pos2(field.min.x + 4.0, field.min.y), pos2(field.max.x - 2.0, field.min.y + BAR_H.max(20.0)));
-    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::left_to_right(egui::Align::Center)));
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(crate::rtl::near(ui, egui::Align::Center)));
     let edit =
         egui::TextEdit::singleline(text).id(entry).frame(egui::Frame::NONE).desired_width(inner.width()).font(semibold(11.5)).char_limit(MAX_TITLE);
     let resp = crate::text_menu::field(child.add(edit));
@@ -1152,6 +1154,7 @@ fn side_pane(app: &mut MailApp, ui: &mut Ui) {
         .frame(egui::Frame::NONE.fill(t.panel).stroke(Stroke::new(1.0, t.border)));
     panel.show(ui, |ui| {
         crate::nav::module_foot(app, ui);
+        crate::rtl::page(ui, |ui| {
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
         // As many months as the pane has room for over the list of calendars; one at the least.
         let groups = calendar_groups(app);
@@ -1173,6 +1176,7 @@ fn side_pane(app: &mut MailApp, ui: &mut Ui) {
             }
             ui.add_space(8.0);
         });
+        })
     });
 }
 

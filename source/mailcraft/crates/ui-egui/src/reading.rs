@@ -519,7 +519,7 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
         // Subject, with the actions on the right (a window has them in its toolbar).
         ui.horizontal(|ui| {
             let subject = if m.subject.trim().is_empty() { tl!("(no subject)") } else { m.subject.as_str() };
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
+            ui.with_layout(crate::rtl::far(ui, egui::Align::Min), |ui| {
                 ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
                 if place == Place::Pane {
                     for (icon, tip, id) in ACTIONS.iter().rev() {
@@ -533,7 +533,7 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
                         }
                     }
                 }
-                ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+                ui.with_layout(crate::rtl::near(ui, egui::Align::Min), |ui| {
                     fields.add(ui, select::Field::Subject, egui::Label::new(egui::RichText::new(subject).font(semibold(17.0)).color(t.text)).wrap());
                 });
             });
@@ -619,10 +619,11 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
                     date_label(&mut fields, ui);
                 } else {
                     ui.horizontal(|ui| {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
+                        ui.with_layout(crate::rtl::far(ui, egui::Align::Min), |ui| {
                             ui.add_space(8.0);
                             date_label(&mut fields, ui);
-                            ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| sender(app, &mut fields, ui));
+                            let start = if crate::rtl::is_rtl(ui) { egui::Align::Max } else { egui::Align::Min };
+                            ui.with_layout(egui::Layout::top_down(start), |ui| sender(app, &mut fields, ui));
                         });
                     });
                 }

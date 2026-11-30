@@ -540,6 +540,7 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
     let frame = egui::Frame::window(&ctx.global_style()).fill(t.surface).inner_margin(egui::Margin::same(16));
     let width = (ctx.content_rect().width() - 48.0).clamp(160.0, 460.0);
     egui::Modal::new(layer().id).frame(frame).backdrop_color(t.scrim).show(ctx, |ui| {
+        crate::rtl::page(ui, |ui| {
         ui.set_width(width);
         ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
         ui.label(egui::RichText::new(tl!("An Agent Is Asking")).font(semibold(14.0)).color(t.text));
@@ -557,10 +558,12 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
             .color(t.text_dim),
         );
         if waiting > 1 {
-            ui.label(egui::RichText::new(tln!(waiting - 1, "{n} more question is waiting.", "{n} more questions are waiting.")).color(t.text_dim));
+                ui.label(
+                    egui::RichText::new(tln!(waiting - 1, "{n} more question is waiting.", "{n} more questions are waiting.")).color(t.text_dim),
+                );
         }
         ui.add_space(6.0);
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
             let no = primary_button(ui, no_label, true);
             let moved = bcc.then(|| ui.add(egui::Button::new(tl!("Move to Bcc")).min_size(vec2(72.0, 26.0))));
             let yes = ui.add(egui::Button::new(yes_label).min_size(vec2(72.0, 26.0)));
@@ -577,6 +580,7 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
                 said = Some(Answer::Yes);
             }
         });
+        })
     });
     if let Some(said) = said {
         answer_with(app, said);

@@ -240,6 +240,7 @@ pub mod ribbon;
 mod ribbon_field_tests;
 #[cfg(test)]
 mod ribbon_font_tests;
+mod rtl;
 pub mod rule_sync;
 #[cfg(test)]
 mod rule_sync_tests;
@@ -5542,6 +5543,12 @@ impl MailApp {
         let plays = self.motion.plays(self.ui.animations, ctx.input(|i| i.time), self.services.animations_enabled.as_deref());
         let plays = software::animations_play(self.ui.animations, plays, software::is_software());
         self.motion.apply(ctx, plays);
+        // Right to left: egui's own chrome is mirrored (scroll bars, submenus, collapsing
+        // triangles, a checkbox and its label) and paragraphs start at the right.
+        let rtl = self.is_rtl();
+        if ctx.global_style().right_to_left != rtl {
+            ctx.all_styles_mut(|s| s.right_to_left = rtl);
+        }
         let zoom = self.ui.interface_size.zoom_factor();
         if ctx.zoom_factor() != zoom {
             ctx.set_zoom_factor(zoom);

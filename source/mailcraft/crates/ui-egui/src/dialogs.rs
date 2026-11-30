@@ -2332,8 +2332,10 @@ pub(crate) fn window(ctx: &egui::Context, title: &str, width: f32, add: impl FnO
         .min_width(width)
         .max_width(width)
         .show(ctx, |ui| {
+            crate::rtl::page(ui, |ui| {
             ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
             add(ui);
+            })
         });
     open
 }
@@ -2342,7 +2344,7 @@ pub(crate) fn window(ctx: &egui::Context, title: &str, width: f32, add: impl FnO
 /// that centres its buttons otherwise takes all the height that is left, which leaves a gap
 /// above and below them in a dialog that has room to spare.)
 pub(crate) fn button_row(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
-    ui.allocate_ui_with_layout(vec2(ui.available_width(), 26.0), egui::Layout::right_to_left(egui::Align::Center), add);
+    ui.allocate_ui_with_layout(vec2(ui.available_width(), 26.0), crate::rtl::far(ui, egui::Align::Center), add);
 }
 
 /// OK and Cancel, right-aligned. Returns `(ok, cancel)`.
@@ -2398,9 +2400,11 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
     // A scrim: what is behind the dialog is out of reach until it is answered.
     let screen = ctx.content_rect();
     egui::Area::new(scrim_layer().id).order(scrim_layer().order).fixed_pos(screen.min).show(ctx, |ui| {
+        crate::rtl::page(ui, |ui| {
         let resp = ui.allocate_response(screen.size(), egui::Sense::click());
         ui.painter().rect_filled(screen, 0.0, t.scrim);
         resp
+        })
     });
     let mut close = escape;
     let mut reopen: Option<Dialog> = None;
@@ -2820,7 +2824,7 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
                 egui::Grid::new("wordCount").num_columns(2).spacing(vec2(24.0, 6.0)).show(ui, |ui| {
                     for (name, n) in names.iter().zip(counts.iter()) {
                         ui.label(*name);
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                             ui.label(egui::RichText::new(n.to_string()).font(semibold(13.0)));
                         });
                         ui.end_row();
@@ -3344,24 +3348,28 @@ pub(crate) fn unsaved_changes(ctx: &egui::Context, hit: &mut crate::control::Hit
     let layer = crate::keys::modal_layer(egui::Id::unique(("unsaved-changes", window)));
     let (enter, escape) = (crate::keys::take_enter_out(ctx, layer), crate::keys::take_escape(ctx, layer));
     egui::Modal::new(layer.id).frame(frame).backdrop_color(t.scrim).show(ctx, |ui| {
+        crate::rtl::page(ui, |ui| {
         ui.set_width(width);
         ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
         ui.label(egui::RichText::new(tl!("Unsaved Changes")).font(semibold(14.0)));
         ui.label(text);
         ui.add_space(6.0);
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
             let cancel = ui.add(egui::Button::new(tl!("Cancel")).min_size(vec2(72.0, 26.0)));
             let discard = ui.add(egui::Button::new(tl!("Don't Save")).min_size(vec2(72.0, 26.0)));
             let save = primary_button(ui, tl!("Save"), true);
-            for (kind, button, said) in
-                [("unsavedCancel", &cancel, Unsaved::Cancel), ("unsavedDiscard", &discard, Unsaved::Discard), ("unsavedSave", &save, Unsaved::Save)]
-            {
+                for (kind, button, said) in [
+                    ("unsavedCancel", &cancel, Unsaved::Cancel),
+                    ("unsavedDiscard", &discard, Unsaved::Discard),
+                    ("unsavedSave", &save, Unsaved::Save),
+                ] {
                 hit.add(kind, window, button.rect);
                 if button.clicked() {
                     answer = Some(said);
                 }
             }
         });
+        })
     });
     answer.or(if escape {
         Some(Unsaved::Cancel)

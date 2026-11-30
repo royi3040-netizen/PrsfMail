@@ -641,7 +641,7 @@ pub(crate) fn bar(
                     ui.add_space(8.0);
                     ui.allocate_ui_with_layout(
                         vec2(ui.available_width(), text_high.max(18.0) + 4.0),
-                        egui::Layout::left_to_right(egui::Align::Min),
+                        crate::rtl::near(ui, egui::Align::Min),
                         |ui| {
                             ui.spacing_mut().item_spacing = vec2(10.0, 0.0);
                             line(ui);

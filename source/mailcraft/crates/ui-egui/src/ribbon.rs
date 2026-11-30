@@ -2473,13 +2473,14 @@ fn simplified(app: &mut MailApp, ui: &mut Ui, t: &Tokens, tab: &Tab, area: Rect)
                 x += BUTTON_GAP;
             } else {
                 // A rule between two stretches of the row.
-                let rule = (x + RULE_GAP / 2.0).floor() + 0.5;
+                let rule = crate::rtl::x(ui, (x + RULE_GAP / 2.0).floor(), area) + 0.5;
                 ui.painter().line_segment([pos2(rule, area.min.y), pos2(rule, area.max.y)], Stroke::new(1.0, t.border_strong));
                 x += RULE_GAP;
             }
         }
         let w = width(*i, *labelled);
-        simple_button(app, ui, t, b, *labelled, Rect::from_min_size(pos2(x, area.min.y), vec2(w, area.height())));
+        // Right to left the buttons run from the right (each keeps its icon before its label).
+        simple_button(app, ui, t, b, *labelled, crate::rtl::rect(ui, Rect::from_min_size(pos2(x, area.min.y), vec2(w, area.height())), area));
         x += w;
         before = Some(b.item.section);
     }
@@ -2487,7 +2488,7 @@ fn simplified(app: &mut MailApp, ui: &mut Ui, t: &Tokens, tab: &Tab, area: Rect)
     ui.data_mut(|d| d.insert_temp(egui::Id::unique("ribbon_more"), more.iter().map(|b| b.item.key).collect::<Vec<&'static str>>()));
     if !more.is_empty() {
         // What didn't fit, behind `…` at the end of the row.
-        let rect = Rect::from_min_size(pos2(area.max.x - MORE_W, area.min.y), vec2(MORE_W, area.height()));
+        let rect = crate::rtl::rect(ui, Rect::from_min_size(pos2(area.max.x - MORE_W, area.min.y), vec2(MORE_W, area.height())), area);
         let resp = ui.interact(rect, ui.scope_id().with("ribbon_more"), Sense::click());
         app.hit.add("ribbonMore", 0, rect);
         bg(ui, rect, &resp, false, t);
@@ -2507,7 +2508,10 @@ fn simplified(app: &mut MailApp, ui: &mut Ui, t: &Tokens, tab: &Tab, area: Rect)
     } else if !tab.note.is_empty() && area.max.x - x - 16.0 >= NOTE_MIN {
         // Room is left: the tab's line of explanation, as much of it as fits (all of it in the tooltip).
         let rect = Rect::from_min_max(pos2(x + 16.0, area.min.y), area.max);
+        crate::rtl::mirrored(ui, area, |ui| {
         paint_clipped(ui.painter(), pos2(rect.min.x, rect.center().y), rect.width(), tl!(tab.note), regular(12.0), t.text_dim);
+        });
+        let rect = crate::rtl::rect(ui, rect, area);
         ui.interact(rect, ui.scope_id().with("ribbon_note"), Sense::hover()).on_hover_text(tl!(tab.note));
     }
 }
@@ -2830,6 +2834,7 @@ fn strip(app: &mut MailApp, ui: &mut Ui, tabs: &[&'static str], current: &str, i
         .show_separator_line(false)
         .frame(egui::Frame::NONE.fill(t.tab_strip).inner_margin(egui::Margin { left: 3, right: 10, top: 0, bottom: 0 }))
         .show(ui, |ui| {
+            crate::rtl::page(ui, |ui| {
             ui.horizontal_centered(|ui| {
                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
                 for tab in tabs {
@@ -2889,7 +2894,7 @@ fn strip(app: &mut MailApp, ui: &mut Ui, tabs: &[&'static str], current: &str, i
                 let label = tl!("Search commands");
                 let shown = fit::search(ui.available_width(), widgets::icon_text_width(ui, label));
                 if shown != fit::Search::Hidden {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                         let resp = match shown {
                             fit::Search::Named => widgets::icon_text_button(ui, "search", label, true),
                             _ => widgets::icon_button(ui, "search", label, 16.0, true),
@@ -2901,6 +2906,7 @@ fn strip(app: &mut MailApp, ui: &mut Ui, tabs: &[&'static str], current: &str, i
                     });
                 }
             });
+            })
         });
     clicked
 }
@@ -2962,13 +2968,24 @@ fn band(app: &mut MailApp, ui: &mut Ui, tab: &Tab, id: egui::Id, left_inset: i8)
         top: (edge + sizes.top_gap) as i8,
         bottom: (edge + sizes.sheet_gap) as i8,
     };
+    let mut margin = margin;
+    // Right to left the layout button is at the left end of the sheet.
+    let rtl = app.is_rtl();
+    if rtl {
+        (margin.left, margin.right) = (margin.right, margin.left);
+    }
     egui::Panel::top(id)
         .exact_size(height + sizes.top_gap + sizes.sheet_gap)
         .show_separator_line(false)
         .frame(egui::Frame::NONE.fill(t.tab_strip).inner_margin(margin))
         .show(ui, |ui| {
+            crate::rtl::page(ui, |ui| {
             let area = ui.max_rect();
-            let sheet = Rect::from_min_max(pos2(area.min.x - 8.0, area.min.y - edge), pos2(area.max.x + 8.0 + MODE_W, area.max.y + edge));
+                let sheet = if rtl {
+                    Rect::from_min_max(pos2(area.min.x - 8.0 - MODE_W, area.min.y - edge), pos2(area.max.x + 8.0, area.max.y + edge))
+                } else {
+                    Rect::from_min_max(pos2(area.min.x - 8.0, area.min.y - edge), pos2(area.max.x + 8.0 + MODE_W, area.max.y + edge))
+                };
             // In the dark the sheet stands out by itself; on a light window it needs its edge.
             let line = t.ribbon_edge;
             ui.painter().rect(sheet, t.sheet_radius, t.ribbon, line, egui::StrokeKind::Inside);
@@ -2994,6 +3011,7 @@ fn band(app: &mut MailApp, ui: &mut Ui, tab: &Tab, id: egui::Id, left_inset: i8)
                 Mode::Classic => pos2(sheet.max.x - 4.0 - side / 2.0, sheet.max.y - 4.0 - side / 2.0),
                 Mode::Simplified => pos2(sheet.max.x - 4.0 - side / 2.0, sheet.center().y),
             };
+                let centre = pos2(if rtl { 2.0 * sheet.center().x - centre.x } else { centre.x }, centre.y);
             let rect = Rect::from_center_size(centre, vec2(side, side));
             let resp = ui.interact(rect, ui.scope_id().with("ribbon_mode"), Sense::click());
             app.hit.add("ribbonMode", 0, rect);
@@ -3007,6 +3025,7 @@ fn band(app: &mut MailApp, ui: &mut Ui, tab: &Tab, id: egui::Id, left_inset: i8)
                 ui.set_min_width(200.0);
                 menu_contents(ui, app, Menu::RibbonLayout);
             });
+            })
         });
 }
 

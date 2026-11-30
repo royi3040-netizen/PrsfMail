@@ -1377,16 +1377,6 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
             painter.line_segment([r.left_bottom(), r.right_bottom()], Stroke::new(1.0, t.text));
         }
         let to_global = ctx.layer_transform_to_global(ui.layer_id()).unwrap_or_default();
-        let key = id.with("prsf-ime-generation");
-        // Asked before the lock below: the focus is read from the same context.
-        let anew = resp.gained_focus() || came_back;
-        let generation = ctx.data_mut(|d| {
-            let g = d.get_temp_mut_or_default::<u64>(key);
-            if anew {
-                *g = g.wrapping_add(1);
-            }
-            *g
-        });
         ctx.output_mut(|o| {
             // PrsfMail (storytold egui): the input method's context is this editor's, numbered
             // anew each time the editor gets the keyboard back.

@@ -805,7 +805,7 @@ fn own_key_row(app: &mut MailApp, ui: &mut Ui, i: usize, key: &OwnKey, t: &Token
             let who = if key.name.is_empty() { key.addresses.first().cloned().unwrap_or_default() } else { key.name.clone() };
             ui.add(egui::Label::new(RichText::new(crate::own_keys::clip(&who)).font(semibold(12.5)).color(t.text)).truncate());
             if key.place == KeyPlace::Imported {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                     let r = ui.small_button(tl!("Remove")).on_hover_text(tl!("Delete this key from this computer"));
                     app.hit.add("removeOwnKey", i as u64, r.rect);
                     // (Not for a click the control channel injected.)

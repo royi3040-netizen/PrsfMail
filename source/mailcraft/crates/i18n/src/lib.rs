@@ -216,6 +216,7 @@ impl Lang {
 
     /// No native speaker has reviewed its main screens yet: named "(preview)" where it is chosen.
     pub fn preview(self) -> bool {
+        // (PrsfMail: Hebrew is translated in full, and is no preview.)
         matches!(
             self,
             Lang::French
@@ -231,7 +232,6 @@ impl Lang {
                 | Lang::ChineseSimplified
                 | Lang::Georgian
                 | Lang::Japanese
-                | Lang::Hebrew
                 | Lang::PortugueseBrazil
                 | Lang::PortuguesePortugal
         )
@@ -585,7 +585,7 @@ mod tests {
         expected.push("ქართული (საცდელი)");
         if !cfg!(target_arch = "wasm32") {
             expected.push("日本語 (プレビュー)");
-            expected.push("עברית (תצוגה מקדימה)");
+            expected.push("עברית");
         }
         expected.push("Português do Brasil (pré-visualização)");
         expected.push("Português europeu (pré-visualização)");

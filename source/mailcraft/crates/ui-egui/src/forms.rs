@@ -841,7 +841,7 @@ pub(crate) mod kit {
             out.cancel = ui.add(egui::Button::new(tl!("Cancel")).min_size(vec2(72.0, 26.0))).clicked();
             out.ok = primary_button(ui, ok_label, ok_enabled).clicked();
             if delete {
-                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                ui.with_layout(crate::rtl::near(ui, egui::Align::Center), |ui| {
                     out.delete = ui.add(egui::Button::new(egui::RichText::new(tl!("Delete")).color(t.red)).min_size(vec2(72.0, 26.0))).clicked();
                 });
             }
@@ -860,7 +860,7 @@ pub(crate) mod kit {
     /// so the buttons stay right under the fields however much room the window has left.
     fn strip(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
         ui.add_space(4.0);
-        ui.allocate_ui_with_layout(vec2(ui.available_width().max(0.0), 26.0), egui::Layout::right_to_left(egui::Align::Center), add);
+        ui.allocate_ui_with_layout(vec2(ui.available_width().max(0.0), 26.0), crate::rtl::far(ui, egui::Align::Center), add);
     }
 
     /// The fields of a JSON object; none for anything else.
@@ -1773,6 +1773,7 @@ mod event {
             let week_start = s.prefs.week_start;
             let mut enter = false;
             egui::Modal::new(kit::field_id("recurrence_dialog")).frame(frame).backdrop_color(t.scrim).show(ctx, |ui| {
+                crate::rtl::page(ui, |ui| {
                 ui.set_width(width);
                 ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
                 ui.label(egui::RichText::new(tl!("Appointment Recurrence")).font(semibold(14.0)));
@@ -1823,7 +1824,8 @@ mod event {
                             if ui.radio(self.repeat.ends == Ends::After, tl!("After")).clicked() {
                                 self.repeat.ends = Ends::After;
                             }
-                            if crate::text_menu::field(ui.add(egui::DragValue::new(&mut self.repeat.count).range(1..=9999).speed(0.05))).changed() {
+                                if crate::text_menu::field(ui.add(egui::DragValue::new(&mut self.repeat.count).range(1..=9999).speed(0.05))).changed()
+                                {
                                 self.repeat.ends = Ends::After;
                             }
                             // (The number is in the box before it: only the word follows it.)
@@ -1864,7 +1866,7 @@ mod event {
                 }
                 enter = pass.submit;
                 ui.add_space(4.0);
-                ui.allocate_ui_with_layout(vec2(ui.available_width().max(0.0), 26.0), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.allocate_ui_with_layout(vec2(ui.available_width().max(0.0), 26.0), crate::rtl::far(ui, egui::Align::Center), |ui| {
                     if ui.add(egui::Button::new(tl!("Cancel")).min_size(vec2(72.0, 26.0))).clicked() {
                         left = Some(Left::Cancel);
                     }
@@ -1872,13 +1874,14 @@ mod event {
                         left = Some(Left::Ok);
                     }
                     if self.had_rule {
-                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.with_layout(crate::rtl::near(ui, egui::Align::Center), |ui| {
                             if ui.add(egui::Button::new(tl!("Remove Recurrence")).min_size(vec2(72.0, 26.0))).clicked() {
                                 left = Some(Left::Remove);
                             }
                         });
                     }
                 });
+                })
             });
             // Escape leaves it as it was (when it is on top: a list open in it closes first, #406);
             // Enter in one of its fields, or with none, is OK.
@@ -5052,7 +5055,7 @@ pub(crate) mod rules {
     /// The button at the right end of a builder row that takes the row out. `true` when it was
     /// clicked.
     fn remove_button(ui: &mut Ui, tip: &str) -> bool {
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| icon_button(ui, "close", tip, 10.0, true).clicked()).inner
+        ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| icon_button(ui, "close", tip, 10.0, true).clicked()).inner
     }
 
     /// The accounts the dialog shows the rules of (#566): every account but a shared mailbox and

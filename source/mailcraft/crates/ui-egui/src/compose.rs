@@ -44,7 +44,7 @@ fn subject_field(app: &mut MailApp, ui: &mut Ui, label: &str, text: &str, label_
     let at = line(ui, label, label_width, 0.0);
     let id = header_id(app.session.compose_id().unwrap_or_default(), "subject");
     let mut buf = text.to_string();
-    let edit = line_edit(&mut buf, id, "", at.width());
+    let edit = line_edit(&mut buf, id, "", at.width(), crate::rtl::is_rtl(ui));
     // `Ui::put` is this scope with the text centred in the line. `show` keeps that and yields the galley.
     let out = ui
         .scope_builder(egui::UiBuilder::new().max_rect(at).layout(egui::Layout::centered_and_justified(egui::Direction::TopDown)), |ui| edit.show(ui))
@@ -62,19 +62,21 @@ fn line(ui: &mut Ui, label: &str, label_width: f32, right: f32) -> Rect {
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::hover());
     let end = r.max.x - 12.0 - right;
     let start = (r.min.x + 16.0 + label_width).min(end);
-    paint_clipped(ui.painter(), pos2(r.min.x + 16.0, r.center().y), (start - r.min.x - 24.0).max(0.0), label, regular(12.0), t.text_dim);
-    ui.painter().line_segment([pos2(r.min.x + 16.0, r.max.y), pos2(r.max.x - 12.0, r.max.y)], Stroke::new(1.0, t.border));
-    Rect::from_min_max(pos2(start, r.min.y + 3.0), pos2(end, r.max.y - 3.0))
+    crate::rtl::mirrored(ui, r, |ui| {
+        paint_clipped(ui.painter(), pos2(r.min.x + 16.0, r.center().y), (start - r.min.x - 24.0).max(0.0), label, regular(12.0), t.text_dim);
+        ui.painter().line_segment([pos2(r.min.x + 16.0, r.max.y), pos2(r.max.x - 12.0, r.max.y)], Stroke::new(1.0, t.border));
+    });
+    crate::rtl::rect(ui, Rect::from_min_max(pos2(start, r.min.y + 3.0), pos2(end, r.max.y - 3.0)), r)
 }
 
 /// The text of a labelled line, `width` wide.
-fn line_edit<'t>(text: &'t mut String, id: egui::Id, hint: &str, width: f32) -> egui::TextEdit<'t> {
+fn line_edit<'t>(text: &'t mut String, id: egui::Id, hint: &str, width: f32, rtl: bool) -> egui::TextEdit<'t> {
     egui::TextEdit::singleline(text)
         .id(id)
         .frame(egui::Frame::NONE)
         .hint_text(hint)
         .font(regular(13.0))
-        .align(egui::Align2::LEFT_CENTER)
+        .align(if rtl { egui::Align2::RIGHT_CENTER } else { egui::Align2::LEFT_CENTER })
         .desired_width(width)
 }
 
@@ -182,7 +184,7 @@ fn recipient_field(app: &mut MailApp, ui: &mut Ui, key: &str, label: &str, text:
     let right = if key == "to" && bcc_link(app, ui) { bcc_width(ui) + 4.0 } else { 0.0 };
     let at = line(ui, label, label_width, right);
     let mut buf = text.to_string();
-    let edit = line_edit(&mut buf, id, tl!("Names or addresses, separated by ;"), at.width());
+    let edit = line_edit(&mut buf, id, tl!("Names or addresses, separated by ;"), at.width(), crate::rtl::is_rtl(ui));
     let layout = egui::Layout::centered_and_justified(egui::Direction::TopDown);
     // Nothing is suggested while a dialog is open (Check Names' choice): one list of people at a
     // time.
@@ -460,7 +462,7 @@ fn action_bar(app: &mut MailApp, ui: &mut Ui, c: &Shown, window: Option<u64>) {
             }
         };
         let details = |app: &mut MailApp, ui: &mut Ui| {
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                 if window.is_none() {
                     if icon_button(ui, "close", tl!("Close"), WINDOW_ICON, true).clicked() {
                         let _ = app.run("compose.close", json!({}));
@@ -542,11 +544,12 @@ fn header_fields(app: &mut MailApp, ui: &mut Ui, c: &Shown, focus_to: bool) {
     let choice = from_list::has_choice(&app.session.mailbox);
     if choice {
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::hover());
+        let mirror = crate::rtl::Mirror::begin(ui, r);
         paint_clipped(ui.painter(), pos2(r.min.x + 16.0, r.center().y), (label_width - 8.0).max(0.0), from, regular(12.0), t.text_dim);
         let current = from_list::current(&app.session.mailbox, c.account, &c.from);
         let end = r.max.x - 12.0;
         let pick = Rect::from_min_max(pos2((r.min.x + 16.0 + label_width).min(end), r.min.y + 4.0), pos2(end, r.max.y - 4.0));
-        let resp = ui.interact(pick, ui.scope_id().with("compose_from"), Sense::click());
+        let resp = ui.interact(crate::rtl::rect(ui, pick, r), ui.scope_id().with("compose_from"), Sense::click());
         if resp.hovered() {
             ui.painter().rect_filled(pick.expand2(vec2(4.0, 0.0)), 4.0, t.hover);
         }
@@ -570,6 +573,9 @@ fn header_fields(app: &mut MailApp, ui: &mut Ui, c: &Shown, focus_to: bool) {
             }
         });
         ui.painter().line_segment([pos2(r.min.x + 16.0, r.max.y), pos2(r.max.x - 12.0, r.max.y)], Stroke::new(1.0, t.border));
+        if let Some(m) = mirror {
+            m.end(ui);
+        }
     }
     for (key, label, text, show) in [("to", to, &c.to, true), ("cc", cc, &c.cc, true), ("bcc", bcc, &c.bcc, !bcc_link)] {
         if !show {
@@ -587,6 +593,7 @@ fn header_fields(app: &mut MailApp, ui: &mut Ui, c: &Shown, focus_to: bool) {
         // A quiet way to get the Bcc line.
         let last = ui.min_rect();
         let br = Rect::from_min_size(pos2(last.max.x - 12.0 - bcc_width, top + if choice { 34.0 } else { 4.0 }), vec2(bcc_width, 22.0));
+        let br = crate::rtl::rect(ui, br, last);
         let resp = ui.interact(br, ui.scope_id().with("show_bcc"), Sense::click());
         let color = if resp.hovered() { t.accent_text } else { t.text_dim };
         ui.painter().with_clip_rect(br).text(br.center(), Align2::CENTER_CENTER, bcc, regular(11.5), color);

@@ -303,13 +303,15 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context) {
     let mut close = false;
     let mut scrolled = false;
     let shown = egui::Area::new(layer().id).order(egui::Order::Foreground).anchor(Align2::RIGHT_BOTTOM, vec2(-12.0, -32.0)).show(ctx, |ui| {
-        let framed = egui::Frame::popup(ui.style()).fill(t.surface).stroke(egui::Stroke::new(1.0, t.border_strong)).inner_margin(12).show(ui, |ui| {
+        crate::rtl::page(ui, |ui| {
+            let framed =
+                egui::Frame::popup(ui.style()).fill(t.surface).stroke(egui::Stroke::new(1.0, t.border_strong)).inner_margin(12).show(ui, |ui| {
             ui.set_width(width);
             ui.spacing_mut().item_spacing = vec2(8.0, 4.0);
             // The heading, with Stop while a run goes on, and the way out.
             ui.horizontal(|ui| {
                 ui.label(RichText::new(tl!("Send/Receive Progress")).font(semibold(14.0)).color(t.text));
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                     let shut = crate::widgets::icon_button(ui, "close", tl!("Close"), 12.0, true);
                     app.hit.add("syncPanelClose", 0, shut.rect);
                     close |= shut.clicked();
@@ -396,7 +398,8 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context) {
             app.hit.add("syncList", 0, out.inner_rect);
             // Whether there is more than it shows: the bar is there (as egui reckons it).
             if out.content_size.y > cap.ceil() {
-                let bar = Rect::from_min_max(pos2(out.inner_rect.max.x - ui.spacing().scroll.bar_width, out.inner_rect.min.y), out.inner_rect.max);
+                        let bar =
+                            Rect::from_min_max(pos2(out.inner_rect.max.x - ui.spacing().scroll.bar_width, out.inner_rect.min.y), out.inner_rect.max);
                 app.hit.add("syncScrollBar", 0, bar);
             }
         });
@@ -405,7 +408,11 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context) {
         let r = framed.response.rect;
         let grip = 5.0;
         let edges = [
-            ("syncPanelLeft", Rect::from_min_max(pos2(r.min.x, r.min.y + grip), pos2(r.min.x + grip, r.max.y)), egui::CursorIcon::ResizeHorizontal),
+                (
+                    "syncPanelLeft",
+                    Rect::from_min_max(pos2(r.min.x, r.min.y + grip), pos2(r.min.x + grip, r.max.y)),
+                    egui::CursorIcon::ResizeHorizontal,
+                ),
             ("syncPanelTop", Rect::from_min_max(pos2(r.min.x + grip, r.min.y), pos2(r.max.x, r.min.y + grip)), egui::CursorIcon::ResizeVertical),
             ("syncPanelCorner", Rect::from_min_size(r.min, vec2(grip * 2.0, grip * 2.0)), egui::CursorIcon::ResizeNwSe),
         ];
@@ -422,6 +429,7 @@ pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context) {
                 }
             }
         }
+        })
     });
     if wider != 0.0 {
         app.ui.sync_panel_width = (width + wider).clamp(MIN_WIDTH, MAX_WIDTH.min((screen.width() - 48.0).max(MIN_WIDTH)));

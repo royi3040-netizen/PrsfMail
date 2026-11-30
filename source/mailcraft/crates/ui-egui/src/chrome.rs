@@ -352,6 +352,7 @@ pub fn title_bar(app: &mut MailApp, ui: &mut Ui) {
         .show_separator_line(false)
         .frame(egui::Frame::NONE.fill(t.title_bar).inner_margin(egui::Margin { left, right: 10, top: 0, bottom: 0 }))
         .show(ui, |ui| {
+            crate::rtl::page(ui, |ui| {
             let full = ui.max_rect();
             // Drag the window by the title bar (integrated title bar on macOS).
             let drag = ui.interact(full, ui.scope_id().with("title_drag"), Sense::click_and_drag());
@@ -378,8 +379,10 @@ pub fn title_bar(app: &mut MailApp, ui: &mut Ui) {
                 qat_button(ui, app, "undo", undo.trim(), "edit.undo");
                 let redo = crate::i18n::fmt(tl!("Redo {what}"), &[("what", tl!(app.session.redo_label().unwrap_or("")))]);
                 qat_button(ui, app, "redo", redo.trim(), "edit.redo");
-                qat_end = ui.min_rect().max.x;
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    // (Right to left the toolbar is at the right, and ends at its left.)
+                    let rtl = crate::rtl::is_rtl(ui);
+                    qat_end = if rtl { ui.min_rect().min.x } else { ui.min_rect().max.x };
+                    ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                     // The account in use.
                     let me = app
                         .session
@@ -398,10 +401,11 @@ pub fn title_bar(app: &mut MailApp, ui: &mut Ui) {
                     diagnostics_pill(ui, app, avatar_h.min(PILL));
                     ui.add_space(4.0);
                     report_pill(ui, app, avatar_h.min(PILL));
-                    right_start = ui.min_rect().min.x;
+                    right_start = if rtl { ui.min_rect().max.x } else { ui.min_rect().min.x };
                 });
             });
             // The search box, centred, as wide as the space allows.
+                let (qat_end, right_start) = if crate::rtl::is_rtl(ui) { (right_start, qat_end) } else { (qat_end, right_start) };
             let room = (right_start - qat_end - 40.0).max(0.0);
             let w = room.min(520.0);
             app.search_box_shown = w >= 220.0;
@@ -409,6 +413,7 @@ pub fn title_bar(app: &mut MailApp, ui: &mut Ui) {
                 let cx = full.center().x.clamp(qat_end + 20.0 + w / 2.0, (right_start - 20.0 - w / 2.0).max(qat_end + 20.0 + w / 2.0));
                 search_box(app, ui, Rect::from_center_size(pos2(cx, full.center().y), vec2(w, search_h)));
             }
+            })
         });
 }
 
@@ -539,7 +544,7 @@ pub fn status_bar(app: &mut MailApp, ui: &mut Ui) {
                         app.hit.add("statusMessage", 0, shown.rect);
                         ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
                     }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
                         ui.spacing_mut().item_spacing = vec2(4.0, 0.0);
                         // Reading pane: right, bottom, off.
                         if app.session.view.module == Module::Mail {

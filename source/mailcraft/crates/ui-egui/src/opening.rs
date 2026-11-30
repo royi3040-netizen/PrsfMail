@@ -380,6 +380,7 @@ pub(crate) fn show(app: &mut MailApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let mut pressed = None;
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.canvas)).show(ui, |ui| {
+        crate::rtl::page(ui, |ui| {
         let Some(o) = &app.opening else { return };
         let waited = crate::now_ms() - o.since.unwrap_or_else(crate::now_ms);
         if o.held.is_none() && waited < SHOW_AFTER_MS {
@@ -407,6 +408,7 @@ pub(crate) fn show(app: &mut MailApp, ui: &mut Ui) {
                 }
             });
         });
+        })
     });
     if let Some(then) = pressed {
         go_on(app);
