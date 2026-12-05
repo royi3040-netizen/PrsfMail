@@ -47,11 +47,9 @@ fn backend() -> (egui::Context, Rc<RefCell<Seen>>) {
         input.viewports.insert(viewport.ids.this, child_info());
         let mut out = ctx.run_ui(input, |ui| (viewport.viewport_ui_cb)(ui));
         out.textures_delta.clear();
-        // (An egui that hands a window's own commands back from its own pass: kept as well.)
-        for (id, o) in &out.viewport_output {
-            if *id != egui::ViewportId::ROOT {
-                record.borrow_mut().commands.extend(o.commands.iter().cloned());
-            }
+        // (PrsfMail's egui hands what a window sent to itself back with that window's own pass.)
+        for o in out.viewport_output.values() {
+            record.borrow_mut().commands.extend(o.commands.iter().cloned());
         }
     });
     (ctx, seen)
@@ -94,7 +92,8 @@ struct Expected {
 fn opens_at_its_place_and_is_remembered(points: bool, x: Expected) {
     let (ctx, seen) = backend();
     let mut app = MailApp::new(Session::at(mailcraft_engine::sample::mailbox(NOW, 0), NOW, 0), Services::default());
-    (app.autosave, app.auto_sync) = (false, false);
+    app.autosave = false;
+    app.session.driver.set_auto_sync(false);
     app.windows.points = Some(points);
     // The last message window was on the 4K monitor, 900 × 700 points.
     app.ui.window_places.set(Kind::Message, x.saved);

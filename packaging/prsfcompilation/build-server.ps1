@@ -10,14 +10,8 @@ if ([string]::IsNullOrWhiteSpace($Work) -or [string]::IsNullOrWhiteSpace($Output
 }
 New-Item -ItemType Directory -Force -Path $Work, (Split-Path -Parent $Output) | Out-Null
 $Source = Join-Path $Root 'source/mailcraft'
-if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) {
-    $Source = Join-Path $Work 'mailcraft-source'
-    if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) {
-        if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git or full local source/mailcraft directory required.' }
-        & git clone --depth 1 https://github.com/UCS-Care-Group/mailcraft.git $Source
-        Assert-Success 'Download MailCraft source'
-    }
-}
+# PrsfMail: only this repository's own copy is built, never plain MailCraft from upstream.
+if (-not (Test-Path -LiteralPath (Join-Path $Source 'Cargo.toml'))) { throw 'The PrsfMail source (source/mailcraft) is missing. Download the whole PrsfMail repository; plain MailCraft would build without the Hebrew.' }
 # MailCraft needs Rust 1.95 or newer. An older "stable" kept in TOOLS stops the build with
 # "requires rustc 1.95": then the local stable is updated (inside TOOLS only; nothing else changes).
 function Test-RustReady {
