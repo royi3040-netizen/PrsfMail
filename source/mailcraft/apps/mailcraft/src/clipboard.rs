@@ -29,9 +29,6 @@ use mailcraft_ui_egui::{RichClipboard, clipboard_picture_png as png};
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 use winit::platform::wayland::Clipboard as WaylandBoard;
 
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
-use crate::clipboard_mime::{HTML_MIMES, IMAGE_MIMES, MAX_HTML_BYTES, MAX_PICTURE_BYTES, decode_html, png_fits};
-
 /// The most HTML one paste takes, in bytes (the engine's own limit).
 const MAX_HTML: usize = 4 << 20;
 
@@ -155,17 +152,8 @@ impl RichClipboard for Board {
     fn html(&self) -> Option<String> {
         #[cfg(any(target_os = "linux", target_os = "freebsd"))]
         if let Some(wayland) = &self.wayland {
-            match wayland.load_mime(&HTML_MIMES, MAX_HTML_BYTES) {
-                Ok((_, bytes)) => {
-                    self.fallback_html.clear();
-                    return html_of(&decode_html(&bytes));
-                }
-                // Nothing of that kind offered: `arboard` may still have some.
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                // The owner didn't answer in time: asking it again through `arboard` would wait as long.
-                Err(e) if e.kind() == std::io::ErrorKind::TimedOut => return None,
-                Err(e) => log::debug!("the Wayland clipboard gave no HTML: {e}"),
-            }
+            // PrsfMail: storytold's winit (for its right-to-left egui) reads only text from the
+            // Wayland clipboard; HTML comes through `arboard` below.
             match wayland.load_text() {
                 Ok(text) => {
                     if let Some(html) = self.fallback_html.matching(&text) {
@@ -196,28 +184,11 @@ impl RichClipboard for Board {
     }
 
     fn image(&self) -> Option<Vec<u8>> {
-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-        if let Some(wayland) = &self.wayland {
-            match wayland.load_mime(&IMAGE_MIMES, MAX_PICTURE_BYTES) {
-                Ok((_, bytes)) => return png_fits(&bytes).then_some(bytes),
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                // The owner didn't answer in time: asking it again through `arboard` would wait as long.
-                Err(e) if e.kind() == std::io::ErrorKind::TimedOut => return None,
-                Err(e) => log::debug!("the Wayland clipboard gave no picture: {e}"),
-            }
-        }
         let image = self.with(|b| b.get_image()).ok()?;
         png(image.width, image.height, &image.bytes)
     }
 
     fn has_image(&self) -> bool {
-        // Winit says from the types on offer, without a read; when it can't, read as before.
-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-        if let Some(wayland) = &self.wayland
-            && wayland.offers(&IMAGE_MIMES)
-        {
-            return true;
-        }
         self.image().is_some()
     }
 }

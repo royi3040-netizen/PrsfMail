@@ -98,14 +98,14 @@ fn drag_ghost(ui: &Ui) {
         ui.ctx(),
         |ui| {
             crate::rtl::page(ui, |ui| {
-            egui::Frame::NONE
-                .fill(t.menu)
-                .stroke(Stroke::new(1.0, t.border_strong))
-                .corner_radius(4.0)
-                .inner_margin(egui::Margin::symmetric(8, 4))
-                .show(ui, |ui| {
-                    ui.label(egui::RichText::new(text).font(regular(12.0)).color(t.text));
-                });
+                egui::Frame::NONE
+                    .fill(t.menu)
+                    .stroke(Stroke::new(1.0, t.border_strong))
+                    .corner_radius(4.0)
+                    .inner_margin(egui::Margin::symmetric(8, 4))
+                    .show(ui, |ui| {
+                        ui.label(egui::RichText::new(text).font(regular(12.0)).color(t.text));
+                    });
             })
         },
     );
@@ -160,13 +160,13 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     }
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
         crate::rtl::page(ui, |ui| {
-        if composing {
-            // Each message being written has fields of its own (#286): two never share a caret.
-            let compose = app.session.compose_id();
-            ui.push_id(("compose", compose), |ui| crate::compose::show(app, ui));
-        } else {
-            crate::reading::show(app, ui);
-        }
+            if composing {
+                // Each message being written has fields of its own (#286): two never share a caret.
+                let compose = app.session.compose_id();
+                ui.push_id(("compose", compose), |ui| crate::compose::show(app, ui));
+            } else {
+                crate::reading::show(app, ui);
+            }
         })
     });
     // Enter on a selected draft goes on writing it (#651). Only a new press that is the main
@@ -729,14 +729,14 @@ fn list(app: &mut MailApp, ui: &mut Ui) {
                 // Text on the list itself: no bar, no box.
                 let gr = Rect::from_min_max(pos2(origin.x + ROW_INSET, origin.y + top - GROUP_H), pos2(origin.x + width, origin.y + top));
                 crate::rtl::mirrored(ui, Rect::from_min_max(pos2(origin.x, gr.min.y), gr.max), |ui| {
-                paint_clipped(
-                    ui.painter(),
-                    pos2(gr.min.x + 16.0, gr.center().y + 3.0),
-                    gr.width() - 22.0,
-                    group_name(group, row.category),
-                    semibold(GROUP_TEXT),
-                    t.group_label,
-                );
+                    paint_clipped(
+                        ui.painter(),
+                        pos2(gr.min.x + 16.0, gr.center().y + 3.0),
+                        gr.width() - 22.0,
+                        group_name(group, row.category),
+                        semibold(GROUP_TEXT),
+                        t.group_label,
+                    );
                 });
             }
             let rect = Rect::from_min_size(pos2(origin.x, origin.y + top), vec2(width, row_h));

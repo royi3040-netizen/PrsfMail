@@ -353,66 +353,71 @@ pub fn title_bar(app: &mut MailApp, ui: &mut Ui) {
         .frame(egui::Frame::NONE.fill(t.title_bar).inner_margin(egui::Margin { left, right: 10, top: 0, bottom: 0 }))
         .show(ui, |ui| {
             crate::rtl::page(ui, |ui| {
-            let full = ui.max_rect();
-            // Drag the window by the title bar (integrated title bar on macOS).
-            let drag = ui.interact(full, ui.scope_id().with("title_drag"), Sense::click_and_drag());
-            if drag.drag_started() {
-                ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
-            }
-            if drag.double_clicked() {
-                let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
-                ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
-            }
-            let mut qat_end = full.min.x;
-            let mut right_start = full.max.x;
-            ui.horizontal_centered(|ui| {
-                ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
-                // MailCraft's mark, then the Quick Access Toolbar: Send/Receive, Undo, Redo.
-                let (mark, _) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::hover());
-                if let Some(icon) = title_icon(ui.ctx()) {
-                    ui.painter().image(icon.id(), mark, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+                let full = ui.max_rect();
+                // Drag the window by the title bar (integrated title bar on macOS).
+                let drag = ui.interact(full, ui.scope_id().with("title_drag"), Sense::click_and_drag());
+                if drag.drag_started() {
+                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
                 }
-                ui.add_space(8.0);
-                let sync_tip = if app.syncing() { tl!("Sending and receiving…") } else { tl!("Send/Receive All Folders") };
-                qat_button(ui, app, "sync", sync_tip, "ui.sync");
-                let undo = crate::i18n::fmt(tl!("Undo {what}"), &[("what", tl!(app.session.undo_label().unwrap_or("")))]);
-                qat_button(ui, app, "undo", undo.trim(), "edit.undo");
-                let redo = crate::i18n::fmt(tl!("Redo {what}"), &[("what", tl!(app.session.redo_label().unwrap_or("")))]);
-                qat_button(ui, app, "redo", redo.trim(), "edit.redo");
+                if drag.double_clicked() {
+                    let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
+                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
+                }
+                let mut qat_end = full.min.x;
+                let mut right_start = full.max.x;
+                ui.horizontal_centered(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
+                    // MailCraft's mark, then the Quick Access Toolbar: Send/Receive, Undo, Redo.
+                    let (mark, _) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::hover());
+                    if let Some(icon) = title_icon(ui.ctx()) {
+                        ui.painter().image(
+                            icon.id(),
+                            mark,
+                            egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                            egui::Color32::WHITE,
+                        );
+                    }
+                    ui.add_space(8.0);
+                    let sync_tip = if app.syncing() { tl!("Sending and receiving…") } else { tl!("Send/Receive All Folders") };
+                    qat_button(ui, app, "sync", sync_tip, "ui.sync");
+                    let undo = crate::i18n::fmt(tl!("Undo {what}"), &[("what", tl!(app.session.undo_label().unwrap_or("")))]);
+                    qat_button(ui, app, "undo", undo.trim(), "edit.undo");
+                    let redo = crate::i18n::fmt(tl!("Redo {what}"), &[("what", tl!(app.session.redo_label().unwrap_or("")))]);
+                    qat_button(ui, app, "redo", redo.trim(), "edit.redo");
                     // (Right to left the toolbar is at the right, and ends at its left.)
                     let rtl = crate::rtl::is_rtl(ui);
                     qat_end = if rtl { ui.min_rect().min.x } else { ui.min_rect().max.x };
                     ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
-                    // The account in use.
-                    let me = app
-                        .session
-                        .mailbox
-                        .folder(app.session.view.folder)
-                        .and_then(|f| app.session.mailbox.account(f.account))
-                        .or(app.session.mailbox.default_account());
-                    let address = me.map(|a| a.address()).unwrap_or_default();
-                    let (r, resp) = ui.allocate_exact_size(vec2(avatar_h, avatar_h), Sense::click());
-                    crate::widgets::avatar(ui, r.center(), avatar_h / 2.0 - 1.0, &address);
-                    let tip = if address.email.is_empty() { tl!("No account yet: File › Add Account").to_string() } else { address.full() };
-                    if resp.on_hover_text(tip).clicked() {
-                        let _ = app.run("ui.backstage", json!({"value": true, "page": "info"}));
-                    }
-                    ui.add_space(8.0);
-                    diagnostics_pill(ui, app, avatar_h.min(PILL));
-                    ui.add_space(4.0);
-                    report_pill(ui, app, avatar_h.min(PILL));
-                    right_start = if rtl { ui.min_rect().max.x } else { ui.min_rect().min.x };
+                        // The account in use.
+                        let me = app
+                            .session
+                            .mailbox
+                            .folder(app.session.view.folder)
+                            .and_then(|f| app.session.mailbox.account(f.account))
+                            .or(app.session.mailbox.default_account());
+                        let address = me.map(|a| a.address()).unwrap_or_default();
+                        let (r, resp) = ui.allocate_exact_size(vec2(avatar_h, avatar_h), Sense::click());
+                        crate::widgets::avatar(ui, r.center(), avatar_h / 2.0 - 1.0, &address);
+                        let tip = if address.email.is_empty() { tl!("No account yet: File › Add Account").to_string() } else { address.full() };
+                        if resp.on_hover_text(tip).clicked() {
+                            let _ = app.run("ui.backstage", json!({"value": true, "page": "info"}));
+                        }
+                        ui.add_space(8.0);
+                        diagnostics_pill(ui, app, avatar_h.min(PILL));
+                        ui.add_space(4.0);
+                        report_pill(ui, app, avatar_h.min(PILL));
+                        right_start = if rtl { ui.min_rect().max.x } else { ui.min_rect().min.x };
+                    });
                 });
-            });
-            // The search box, centred, as wide as the space allows.
+                // The search box, centred, as wide as the space allows.
                 let (qat_end, right_start) = if crate::rtl::is_rtl(ui) { (right_start, qat_end) } else { (qat_end, right_start) };
-            let room = (right_start - qat_end - 40.0).max(0.0);
-            let w = room.min(520.0);
-            app.search_box_shown = w >= 220.0;
-            if w >= 220.0 {
-                let cx = full.center().x.clamp(qat_end + 20.0 + w / 2.0, (right_start - 20.0 - w / 2.0).max(qat_end + 20.0 + w / 2.0));
-                search_box(app, ui, Rect::from_center_size(pos2(cx, full.center().y), vec2(w, search_h)));
-            }
+                let room = (right_start - qat_end - 40.0).max(0.0);
+                let w = room.min(520.0);
+                app.search_box_shown = w >= 220.0;
+                if w >= 220.0 {
+                    let cx = full.center().x.clamp(qat_end + 20.0 + w / 2.0, (right_start - 20.0 - w / 2.0).max(qat_end + 20.0 + w / 2.0));
+                    search_box(app, ui, Rect::from_center_size(pos2(cx, full.center().y), vec2(w, search_h)));
+                }
             })
         });
 }

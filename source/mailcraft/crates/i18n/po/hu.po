@@ -2522,6 +2522,11 @@ msgstr "Automatikus"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
+msgid "Automatic (by language)"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Automatic (the language's)"
 msgstr "Automatikus (a nyelvé)"
@@ -5103,6 +5108,11 @@ msgstr "Digitális aláírás, nem hitelesített aláírás"
 #, fuzzy
 msgid "Direct Replies To"
 msgstr "Válaszok címzettjei"
+
+#. interface
+#: crates/ui-egui/src/ribbon.rs
+msgid "Direction"
+msgstr ""
 
 #. android, command label, interface, ribbon
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/engine/src/cmd/compose.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
@@ -8150,6 +8160,11 @@ msgstr "Frissítések automatikus telepítése"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
+msgid "Interface Direction"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Interface Language"
 msgstr "Felület nyelve"
@@ -8165,6 +8180,11 @@ msgstr "Interfészméret"
 #, fuzzy
 msgid "Interface Theme"
 msgstr "Felület témája"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Interface direction"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -8893,6 +8913,11 @@ msgstr "A(z) „{name}” mappa 1 üzenete kimarad, mert {tries} futásban nem s
 #, fuzzy
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "A(z) „{name}” mappa {count} üzenete kimarad, mert {tries} futásban nem sikerült letölteni; az Átugrott üzenetek újrapróbálása újra megpróbálja őket"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Left to right"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -14777,6 +14802,11 @@ msgstr "Jobbra"
 #, fuzzy
 msgid "Right before or after: {items}"
 msgstr "Közvetlenül a következő előtt vagy után: {items}"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Right to left"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/rules_remote.rs

@@ -2,7 +2,7 @@
 
 PrsfMail היא תוכנת דואר בעברית, מבוססת על [MailCraft](https://github.com/UCS-Care-Group/mailcraft).
 
-**גרסה: מבוסס על MailCraft 0.15.0 (הגרסה הרשמית, תגית `v0.15.0`).**
+**גרסה: מבוסס על MailCraft 0.16.0 (הגרסה הרשמית, תגית `v0.16.0`).**
 
 ## מה שונה מ־MailCraft
 - **עברית מלאה:** כל הטקסטים בממשק מתורגמים (`source/mailcraft/crates/i18n/po/he.po`).

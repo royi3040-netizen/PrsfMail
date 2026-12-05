@@ -639,14 +639,10 @@ pub(crate) fn bar(
             if stacked {
                 ui.vertical(|ui| {
                     ui.add_space(8.0);
-                    ui.allocate_ui_with_layout(
-                        vec2(ui.available_width(), text_high.max(18.0) + 4.0),
-                        crate::rtl::near(ui, egui::Align::Min),
-                        |ui| {
-                            ui.spacing_mut().item_spacing = vec2(10.0, 0.0);
-                            line(ui);
-                        },
-                    );
+                    ui.allocate_ui_with_layout(vec2(ui.available_width(), text_high.max(18.0) + 4.0), crate::rtl::near(ui, egui::Align::Min), |ui| {
+                        ui.spacing_mut().item_spacing = vec2(10.0, 0.0);
+                        line(ui);
+                    });
                     ui.add_space(4.0);
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = vec2(10.0, 6.0);

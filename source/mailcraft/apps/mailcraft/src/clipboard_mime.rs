@@ -16,9 +16,6 @@ pub const HTML_MIMES: [&str; 2] = ["text/html;charset=utf-8", "text/html"];
 /// A picture, as PNG (what screenshot tools and "Copy Image" put there).
 pub const IMAGE_MIMES: [&str; 1] = ["image/png"];
 
-/// The most bytes read for HTML: twice the engine's 4 MB limit, since a program may send UTF-16.
-pub const MAX_HTML_BYTES: usize = 8 << 20;
-
 /// The most bytes read for a picture.
 pub const MAX_PICTURE_BYTES: usize = 32 << 20;
 

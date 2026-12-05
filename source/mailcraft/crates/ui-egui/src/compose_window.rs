@@ -550,10 +550,10 @@ pub(super) fn contents(app: &mut MailApp, ui: &mut Ui, window: &mut Open, keyboa
     crate::ribbon::show_window(app, ui, id, tab);
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
         crate::rtl::page(ui, |ui| {
-        // Only while it is still open: what was done in its ribbon may have sent or closed it.
-        if app.session.compose_id() == Some(compose) {
-            ui.push_id(("compose", compose), |ui| crate::compose::show_in(app, ui, Some(id), keyboard));
-        }
+            // Only while it is still open: what was done in its ribbon may have sent or closed it.
+            if app.session.compose_id() == Some(compose) {
+                ui.push_id(("compose", compose), |ui| crate::compose::show_in(app, ui, Some(id), keyboard));
+            }
         })
     });
     app.hit.scope(scope);

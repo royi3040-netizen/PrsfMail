@@ -2444,6 +2444,11 @@ msgstr "Automatisch"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
+msgid "Automatic (by language)"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Automatic (the language's)"
 msgstr "Automatisch (van de taal)"
@@ -4941,6 +4946,11 @@ msgstr "Digitaal ondertekend, ondertekenaar niet geverifieerd"
 #: crates/engine/src/cmd/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
 msgid "Direct Replies To"
 msgstr "Antwoorden rechtstreeks naar"
+
+#. interface
+#: crates/ui-egui/src/ribbon.rs
+msgid "Direction"
+msgstr ""
 
 #. android, command label, interface, ribbon
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/engine/src/cmd/compose.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
@@ -7868,6 +7878,11 @@ msgstr "Updates automatisch installeren"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
+msgid "Interface Direction"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
 msgid "Interface Language"
 msgstr "Taal van de interface"
 
@@ -7880,6 +7895,11 @@ msgstr "Grootte van de interface"
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/ribbon.rs
 msgid "Interface Theme"
 msgstr "Thema van de interface"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Interface direction"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -8597,6 +8617,11 @@ msgstr "1 bericht van \"{name}\" dat in {tries} rondes niet te downloaden was, w
 #, fuzzy
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "{count} berichten van \"{name}\" die in {tries} rondes niet te downloaden waren, worden overgeslagen; Overgeslagen berichten opnieuw proberen probeert ze weer"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Left to right"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -14307,6 +14332,11 @@ msgstr "Rechts"
 #, fuzzy
 msgid "Right before or after: {items}"
 msgstr "Meteen ervoor of erna: {items}"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Right to left"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/rules_remote.rs

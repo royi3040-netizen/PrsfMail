@@ -1774,113 +1774,113 @@ mod event {
             let mut enter = false;
             egui::Modal::new(kit::field_id("recurrence_dialog")).frame(frame).backdrop_color(t.scrim).show(ctx, |ui| {
                 crate::rtl::page(ui, |ui| {
-                ui.set_width(width);
-                ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-                ui.label(egui::RichText::new(tl!("Appointment Recurrence")).font(semibold(14.0)));
-                let mut pass = Pass::new(ui, s, &mut self.focus);
-                let twelve = pass.twelve;
-                let heading = |ui: &mut Ui, text: &str| {
-                    ui.add_space(2.0);
-                    ui.label(egui::RichText::new(text).font(semibold(12.0)).color(t.text_dim));
-                };
-                egui::ScrollArea::vertical().max_height((ui.ctx().content_rect().height() - 160.0).max(120.0)).show(ui, |ui| {
-                    heading(ui, tl!("Time"));
-                    if self.all_day {
-                        row(ui, tl!("Start"), |ui| {
-                            ui.label(tl!("All day"));
-                        });
-                    } else {
-                        row(ui, tl!("Start"), |ui| {
-                            if pass.time(ui, "recurrence_start_time", &mut self.start_time, true, None) {
-                                self.start_time_moved(twelve);
-                            }
-                        });
-                        row(ui, tl!("End"), |ui| {
-                            let after = parse_clock(&self.start_time).map(|(h, m)| u32::from(h) * 60 + u32::from(m));
-                            if pass.time(ui, "recurrence_end_time", &mut self.end_time, true, after) {
-                                self.end_time_moved();
-                            }
-                            ui.label(egui::RichText::new(format!("· {}", crate::dates::duration(self.minutes))).color(t.text_dim));
-                        });
-                    }
-                    heading(ui, tl!("Pattern"));
-                    row(ui, tl!("Repeats"), |ui| {
-                        let mut freq = self.freq();
-                        let options = [Freq::Daily, Freq::Weekly, Freq::Monthly, Freq::Yearly].map(|f| (f, tl!(freq_label(f))));
-                        segmented(ui, &mut freq, &options);
-                        self.set_freq(freq);
-                    });
-                    self.pattern(ui, week_start);
-                    heading(ui, tl!("Range"));
-                    row(ui, tl!("Starts"), |ui| {
-                        pass.date(ui, "recurrence_start", &mut self.start, true);
-                        date_note(ui, &self.start, true);
-                    });
-                    tall_row(ui, tl!("Ends"), |ui| {
-                        if ui.radio(self.repeat.ends == Ends::Never, tl!("No end date")).clicked() {
-                            self.repeat.ends = Ends::Never;
+                    ui.set_width(width);
+                    ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
+                    ui.label(egui::RichText::new(tl!("Appointment Recurrence")).font(semibold(14.0)));
+                    let mut pass = Pass::new(ui, s, &mut self.focus);
+                    let twelve = pass.twelve;
+                    let heading = |ui: &mut Ui, text: &str| {
+                        ui.add_space(2.0);
+                        ui.label(egui::RichText::new(text).font(semibold(12.0)).color(t.text_dim));
+                    };
+                    egui::ScrollArea::vertical().max_height((ui.ctx().content_rect().height() - 160.0).max(120.0)).show(ui, |ui| {
+                        heading(ui, tl!("Time"));
+                        if self.all_day {
+                            row(ui, tl!("Start"), |ui| {
+                                ui.label(tl!("All day"));
+                            });
+                        } else {
+                            row(ui, tl!("Start"), |ui| {
+                                if pass.time(ui, "recurrence_start_time", &mut self.start_time, true, None) {
+                                    self.start_time_moved(twelve);
+                                }
+                            });
+                            row(ui, tl!("End"), |ui| {
+                                let after = parse_clock(&self.start_time).map(|(h, m)| u32::from(h) * 60 + u32::from(m));
+                                if pass.time(ui, "recurrence_end_time", &mut self.end_time, true, after) {
+                                    self.end_time_moved();
+                                }
+                                ui.label(egui::RichText::new(format!("· {}", crate::dates::duration(self.minutes))).color(t.text_dim));
+                            });
                         }
-                        ui.horizontal(|ui| {
-                            if ui.radio(self.repeat.ends == Ends::After, tl!("After")).clicked() {
-                                self.repeat.ends = Ends::After;
+                        heading(ui, tl!("Pattern"));
+                        row(ui, tl!("Repeats"), |ui| {
+                            let mut freq = self.freq();
+                            let options = [Freq::Daily, Freq::Weekly, Freq::Monthly, Freq::Yearly].map(|f| (f, tl!(freq_label(f))));
+                            segmented(ui, &mut freq, &options);
+                            self.set_freq(freq);
+                        });
+                        self.pattern(ui, week_start);
+                        heading(ui, tl!("Range"));
+                        row(ui, tl!("Starts"), |ui| {
+                            pass.date(ui, "recurrence_start", &mut self.start, true);
+                            date_note(ui, &self.start, true);
+                        });
+                        tall_row(ui, tl!("Ends"), |ui| {
+                            if ui.radio(self.repeat.ends == Ends::Never, tl!("No end date")).clicked() {
+                                self.repeat.ends = Ends::Never;
                             }
+                            ui.horizontal(|ui| {
+                                if ui.radio(self.repeat.ends == Ends::After, tl!("After")).clicked() {
+                                    self.repeat.ends = Ends::After;
+                                }
                                 if crate::text_menu::field(ui.add(egui::DragValue::new(&mut self.repeat.count).range(1..=9999).speed(0.05))).changed()
                                 {
-                                self.repeat.ends = Ends::After;
-                            }
-                            // (The number is in the box before it: only the word follows it.)
-                            ui.label(tln!(self.repeat.count, "time", "times"));
+                                    self.repeat.ends = Ends::After;
+                                }
+                                // (The number is in the box before it: only the word follows it.)
+                                ui.label(tln!(self.repeat.count, "time", "times"));
+                            });
+                            ui.horizontal(|ui| {
+                                if ui.radio(self.repeat.ends == Ends::Until, tl!("By")).clicked() {
+                                    self.repeat.ends = Ends::Until;
+                                }
+                                // A series that ends on a date starts with three months to run.
+                                if self.repeat.ends == Ends::Until && self.repeat.until.trim().is_empty() {
+                                    self.repeat.until = Date::parse_iso(&self.start).unwrap_or(pass.today).add_months(3).iso();
+                                }
+                                if self.repeat.ends == Ends::Until {
+                                    pass.date(ui, "recurrence_until", &mut self.repeat.until, true);
+                                    date_note(ui, &self.repeat.until, true);
+                                }
+                            });
                         });
-                        ui.horizontal(|ui| {
-                            if ui.radio(self.repeat.ends == Ends::Until, tl!("By")).clicked() {
-                                self.repeat.ends = Ends::Until;
-                            }
-                            // A series that ends on a date starts with three months to run.
-                            if self.repeat.ends == Ends::Until && self.repeat.until.trim().is_empty() {
-                                self.repeat.until = Date::parse_iso(&self.start).unwrap_or(pass.today).add_months(3).iso();
-                            }
-                            if self.repeat.ends == Ends::Until {
-                                pass.date(ui, "recurrence_until", &mut self.repeat.until, true);
-                                date_note(ui, &self.repeat.until, true);
-                            }
-                        });
+                        // The rule in words, and the day the series starts on when that is not
+                        // the day the range does.
+                        let from = Date::parse_iso(&self.start);
+                        if let Some((from, first)) = from.and_then(|from| Some((from, self.first_day(from)?)))
+                            && let Some(rule) = self.as_repeat().rule(first)
+                        {
+                            let words = rule.describe(first);
+                            let words = if first == from {
+                                words
+                            } else {
+                                crate::i18n::fmt(tl!("{rule}, from {day}"), &[("rule", &words), ("day", &crate::dates::medium(first))])
+                            };
+                            ui.label(egui::RichText::new(words).color(t.text_dim));
+                        }
                     });
-                    // The rule in words, and the day the series starts on when that is not
-                    // the day the range does.
-                    let from = Date::parse_iso(&self.start);
-                    if let Some((from, first)) = from.and_then(|from| Some((from, self.first_day(from)?)))
-                        && let Some(rule) = self.as_repeat().rule(first)
-                    {
-                        let words = rule.describe(first);
-                        let words = if first == from {
-                            words
-                        } else {
-                            crate::i18n::fmt(tl!("{rule}, from {day}"), &[("rule", &words), ("day", &crate::dates::medium(first))])
-                        };
-                        ui.label(egui::RichText::new(words).color(t.text_dim));
+                    let wrong = self.wrong();
+                    if let Some(wrong) = wrong {
+                        ui.label(egui::RichText::new(tl!(wrong)).color(t.red));
                     }
-                });
-                let wrong = self.wrong();
-                if let Some(wrong) = wrong {
-                    ui.label(egui::RichText::new(tl!(wrong)).color(t.red));
-                }
-                enter = pass.submit;
-                ui.add_space(4.0);
+                    enter = pass.submit;
+                    ui.add_space(4.0);
                     ui.allocate_ui_with_layout(vec2(ui.available_width().max(0.0), 26.0), crate::rtl::far(ui, egui::Align::Center), |ui| {
-                    if ui.add(egui::Button::new(tl!("Cancel")).min_size(vec2(72.0, 26.0))).clicked() {
-                        left = Some(Left::Cancel);
-                    }
-                    if crate::widgets::primary_button(ui, tl!("OK"), wrong.is_none()).clicked() {
-                        left = Some(Left::Ok);
-                    }
-                    if self.had_rule {
+                        if ui.add(egui::Button::new(tl!("Cancel")).min_size(vec2(72.0, 26.0))).clicked() {
+                            left = Some(Left::Cancel);
+                        }
+                        if crate::widgets::primary_button(ui, tl!("OK"), wrong.is_none()).clicked() {
+                            left = Some(Left::Ok);
+                        }
+                        if self.had_rule {
                             ui.with_layout(crate::rtl::near(ui, egui::Align::Center), |ui| {
-                            if ui.add(egui::Button::new(tl!("Remove Recurrence")).min_size(vec2(72.0, 26.0))).clicked() {
-                                left = Some(Left::Remove);
-                            }
-                        });
-                    }
-                });
+                                if ui.add(egui::Button::new(tl!("Remove Recurrence")).min_size(vec2(72.0, 26.0))).clicked() {
+                                    left = Some(Left::Remove);
+                                }
+                            });
+                        }
+                    });
                 })
             });
             // Escape leaves it as it was (when it is on top: a list open in it closes first, #406);

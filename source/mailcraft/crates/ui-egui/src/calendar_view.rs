@@ -117,46 +117,46 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
     }
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
         crate::rtl::page(ui, |ui| {
-        ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-        let mut frame = Frame::begin(ui);
-        header(app, ui);
-        connect_notice(app, ui);
-        local_notice(app, ui);
-        // After the header, whose buttons change the range; and after the list of calendars,
-        // whose check boxes change what is shown.
-        let (mut from, mut to) = calendar_range(&app.session);
-        let mut panes = pane_views(app);
-        // A pick belongs to its block: to the calendar in front there, whichever that is now.
-        if let Some(mut slot) = load_slot(ui.ctx()) {
-            let front = panes.get(pane_of(&panes, slot.calendar)).map_or(0, |pane| pane.front);
-            if slot.calendar != front {
-                slot.calendar = front;
-                store_slot(ui.ctx(), Some(slot));
+            ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
+            let mut frame = Frame::begin(ui);
+            header(app, ui);
+            connect_notice(app, ui);
+            local_notice(app, ui);
+            // After the header, whose buttons change the range; and after the list of calendars,
+            // whose check boxes change what is shown.
+            let (mut from, mut to) = calendar_range(&app.session);
+            let mut panes = pane_views(app);
+            // A pick belongs to its block: to the calendar in front there, whichever that is now.
+            if let Some(mut slot) = load_slot(ui.ctx()) {
+                let front = panes.get(pane_of(&panes, slot.calendar)).map_or(0, |pane| pane.front);
+                if slot.calendar != front {
+                    slot.calendar = front;
+                    store_slot(ui.ctx(), Some(slot));
+                }
             }
-        }
-        let mut items = gather(app, from, to, &t, &panes);
-        // The keys of the grid, before it is drawn so that it shows what they did. One that
-        // goes to other days has those days drawn.
-        if keyboard(app, ui, &mut frame, &items) {
-            (from, to) = calendar_range(&app.session);
-            panes = pane_views(app);
-            items = gather(app, from, to, &t, &panes);
-        }
-        if app.session.view.calendar == CalView::Month {
-            month_grid(app, ui, &mut frame, from, to, &items, &panes);
-        } else {
-            time_grid(app, ui, &mut frame, from, to, &items, &panes);
-        }
-        // Last, when every part has said where it is: a drag may end in another part than it
-        // began in.
-        frame.finish(app, ui, &items);
-        drop_menu(app, ui, &frame.zones, &items);
-        // For the next frame: where everything was, and whether the keyboard was the calendar's.
-        let free = has_keyboard(app, ui.ctx());
-        ui.ctx().data_mut(|d| {
-            d.insert_temp(egui::Id::unique(ZONES_ID), frame.zones);
-            d.insert_temp(egui::Id::unique(KEYS_ID), free);
-        });
+            let mut items = gather(app, from, to, &t, &panes);
+            // The keys of the grid, before it is drawn so that it shows what they did. One that
+            // goes to other days has those days drawn.
+            if keyboard(app, ui, &mut frame, &items) {
+                (from, to) = calendar_range(&app.session);
+                panes = pane_views(app);
+                items = gather(app, from, to, &t, &panes);
+            }
+            if app.session.view.calendar == CalView::Month {
+                month_grid(app, ui, &mut frame, from, to, &items, &panes);
+            } else {
+                time_grid(app, ui, &mut frame, from, to, &items, &panes);
+            }
+            // Last, when every part has said where it is: a drag may end in another part than it
+            // began in.
+            frame.finish(app, ui, &items);
+            drop_menu(app, ui, &frame.zones, &items);
+            // For the next frame: where everything was, and whether the keyboard was the calendar's.
+            let free = has_keyboard(app, ui.ctx());
+            ui.ctx().data_mut(|d| {
+                d.insert_temp(egui::Id::unique(ZONES_ID), frame.zones);
+                d.insert_temp(egui::Id::unique(KEYS_ID), free);
+            });
         })
     });
 }
@@ -1155,27 +1155,27 @@ fn side_pane(app: &mut MailApp, ui: &mut Ui) {
     panel.show(ui, |ui| {
         crate::nav::module_foot(app, ui);
         crate::rtl::page(ui, |ui| {
-        ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-        // As many months as the pane has room for over the list of calendars; one at the least.
-        let groups = calendar_groups(app);
-        let list_h: f32 = groups.iter().map(|group| 30.0 + if group.folded { 0.0 } else { group.rows.len() as f32 * 26.0 }).sum();
-        // (The line under a calendar that is on this computer only takes of the room that is
-        // left over under the list; where there is none, the pane scrolls.)
-        // The account whose sign-in lacks only the optional extras, which a quiet line says.
-        let extras = extras_account(app);
-        let foot = if extras.is_some() { EXTRAS_H } else { 0.0 };
-        let room = ui.available_height() - list_h - foot - 28.0;
-        let months = if room.is_finite() { ((room / MINI_MONTH_H).floor().max(1.0) as usize).min(MAX_MINI_MONTHS) } else { 1 };
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            ui.add_space(8.0);
-            date_navigator(app, ui, months);
-            ui.add_space(12.0);
-            calendar_list(app, ui, groups);
-            if let Some(account) = extras {
-                extras_line(app, ui, account);
-            }
-            ui.add_space(8.0);
-        });
+            ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
+            // As many months as the pane has room for over the list of calendars; one at the least.
+            let groups = calendar_groups(app);
+            let list_h: f32 = groups.iter().map(|group| 30.0 + if group.folded { 0.0 } else { group.rows.len() as f32 * 26.0 }).sum();
+            // (The line under a calendar that is on this computer only takes of the room that is
+            // left over under the list; where there is none, the pane scrolls.)
+            // The account whose sign-in lacks only the optional extras, which a quiet line says.
+            let extras = extras_account(app);
+            let foot = if extras.is_some() { EXTRAS_H } else { 0.0 };
+            let room = ui.available_height() - list_h - foot - 28.0;
+            let months = if room.is_finite() { ((room / MINI_MONTH_H).floor().max(1.0) as usize).min(MAX_MINI_MONTHS) } else { 1 };
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                ui.add_space(8.0);
+                date_navigator(app, ui, months);
+                ui.add_space(12.0);
+                calendar_list(app, ui, groups);
+                if let Some(account) = extras {
+                    extras_line(app, ui, account);
+                }
+                ui.add_space(8.0);
+            });
         })
     });
 }

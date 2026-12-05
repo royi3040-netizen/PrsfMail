@@ -2333,8 +2333,8 @@ pub(crate) fn window(ctx: &egui::Context, title: &str, width: f32, add: impl FnO
         .max_width(width)
         .show(ctx, |ui| {
             crate::rtl::page(ui, |ui| {
-            ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-            add(ui);
+                ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
+                add(ui);
             })
         });
     open
@@ -2401,9 +2401,9 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
     let screen = ctx.content_rect();
     egui::Area::new(scrim_layer().id).order(scrim_layer().order).fixed_pos(screen.min).show(ctx, |ui| {
         crate::rtl::page(ui, |ui| {
-        let resp = ui.allocate_response(screen.size(), egui::Sense::click());
-        ui.painter().rect_filled(screen, 0.0, t.scrim);
-        resp
+            let resp = ui.allocate_response(screen.size(), egui::Sense::click());
+            ui.painter().rect_filled(screen, 0.0, t.scrim);
+            resp
         })
     });
     let mut close = escape;
@@ -3349,26 +3349,26 @@ pub(crate) fn unsaved_changes(ctx: &egui::Context, hit: &mut crate::control::Hit
     let (enter, escape) = (crate::keys::take_enter_out(ctx, layer), crate::keys::take_escape(ctx, layer));
     egui::Modal::new(layer.id).frame(frame).backdrop_color(t.scrim).show(ctx, |ui| {
         crate::rtl::page(ui, |ui| {
-        ui.set_width(width);
-        ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-        ui.label(egui::RichText::new(tl!("Unsaved Changes")).font(semibold(14.0)));
-        ui.label(text);
-        ui.add_space(6.0);
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
+            ui.label(egui::RichText::new(tl!("Unsaved Changes")).font(semibold(14.0)));
+            ui.label(text);
+            ui.add_space(6.0);
             ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
-            let cancel = ui.add(egui::Button::new(tl!("Cancel")).min_size(vec2(72.0, 26.0)));
-            let discard = ui.add(egui::Button::new(tl!("Don't Save")).min_size(vec2(72.0, 26.0)));
-            let save = primary_button(ui, tl!("Save"), true);
+                let cancel = ui.add(egui::Button::new(tl!("Cancel")).min_size(vec2(72.0, 26.0)));
+                let discard = ui.add(egui::Button::new(tl!("Don't Save")).min_size(vec2(72.0, 26.0)));
+                let save = primary_button(ui, tl!("Save"), true);
                 for (kind, button, said) in [
                     ("unsavedCancel", &cancel, Unsaved::Cancel),
                     ("unsavedDiscard", &discard, Unsaved::Discard),
                     ("unsavedSave", &save, Unsaved::Save),
                 ] {
-                hit.add(kind, window, button.rect);
-                if button.clicked() {
-                    answer = Some(said);
+                    hit.add(kind, window, button.rect);
+                    if button.clicked() {
+                        answer = Some(said);
+                    }
                 }
-            }
-        });
+            });
         })
     });
     answer.or(if escape {

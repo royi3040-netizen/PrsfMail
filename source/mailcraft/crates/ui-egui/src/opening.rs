@@ -381,33 +381,33 @@ pub(crate) fn show(app: &mut MailApp, ui: &mut Ui) {
     let mut pressed = None;
     egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.canvas)).show(ui, |ui| {
         crate::rtl::page(ui, |ui| {
-        let Some(o) = &app.opening else { return };
-        let waited = crate::now_ms() - o.since.unwrap_or_else(crate::now_ms);
-        if o.held.is_none() && waited < SHOW_AFTER_MS {
-            return;
-        }
-        let area = ui.max_rect();
-        let width = 440.0f32.min(area.width() - 32.0).max(160.0);
-        let top = area.center().y - 150.0;
-        let column =
-            Rect::from_min_max(pos2(area.center().x - width / 2.0, top.max(area.min.y + 16.0)), pos2(area.center().x + width / 2.0, area.max.y));
-        ui.scope_builder(egui::UiBuilder::new().max_rect(column), |ui| {
-            ui.vertical_centered(|ui| {
-                let (mark_rect, _) = ui.allocate_exact_size(vec2(72.0, 72.0), egui::Sense::hover());
-                if let Some(logo) = logo(ui.ctx()) {
-                    egui::Image::new(&logo).fit_to_exact_size(mark_rect.size()).paint_at(ui, mark_rect);
-                }
-                ui.add_space(22.0);
-                match &o.held {
-                    Some(arrival) => {
-                        // (Asked now: the lock can come after the page opened.)
-                        let replaceable = o.stored_state.as_ref().is_none_or(|state| matches!(state(), StoredState::Held | StoredState::Behind));
-                        pressed = problem(ui, &t, arrival.trouble.as_ref(), replaceable);
+            let Some(o) = &app.opening else { return };
+            let waited = crate::now_ms() - o.since.unwrap_or_else(crate::now_ms);
+            if o.held.is_none() && waited < SHOW_AFTER_MS {
+                return;
+            }
+            let area = ui.max_rect();
+            let width = 440.0f32.min(area.width() - 32.0).max(160.0);
+            let top = area.center().y - 150.0;
+            let column =
+                Rect::from_min_max(pos2(area.center().x - width / 2.0, top.max(area.min.y + 16.0)), pos2(area.center().x + width / 2.0, area.max.y));
+            ui.scope_builder(egui::UiBuilder::new().max_rect(column), |ui| {
+                ui.vertical_centered(|ui| {
+                    let (mark_rect, _) = ui.allocate_exact_size(vec2(72.0, 72.0), egui::Sense::hover());
+                    if let Some(logo) = logo(ui.ctx()) {
+                        egui::Image::new(&logo).fit_to_exact_size(mark_rect.size()).paint_at(ui, mark_rect);
                     }
-                    None => progress(ui, &t, &o.progress),
-                }
+                    ui.add_space(22.0);
+                    match &o.held {
+                        Some(arrival) => {
+                            // (Asked now: the lock can come after the page opened.)
+                            let replaceable = o.stored_state.as_ref().is_none_or(|state| matches!(state(), StoredState::Held | StoredState::Behind));
+                            pressed = problem(ui, &t, arrival.trouble.as_ref(), replaceable);
+                        }
+                        None => progress(ui, &t, &o.progress),
+                    }
+                });
             });
-        });
         })
     });
     if let Some(then) = pressed {

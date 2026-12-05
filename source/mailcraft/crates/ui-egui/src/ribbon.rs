@@ -2509,7 +2509,7 @@ fn simplified(app: &mut MailApp, ui: &mut Ui, t: &Tokens, tab: &Tab, area: Rect)
         // Room is left: the tab's line of explanation, as much of it as fits (all of it in the tooltip).
         let rect = Rect::from_min_max(pos2(x + 16.0, area.min.y), area.max);
         crate::rtl::mirrored(ui, area, |ui| {
-        paint_clipped(ui.painter(), pos2(rect.min.x, rect.center().y), rect.width(), tl!(tab.note), regular(12.0), t.text_dim);
+            paint_clipped(ui.painter(), pos2(rect.min.x, rect.center().y), rect.width(), tl!(tab.note), regular(12.0), t.text_dim);
         });
         let rect = crate::rtl::rect(ui, rect, area);
         ui.interact(rect, ui.scope_id().with("ribbon_note"), Sense::hover()).on_hover_text(tl!(tab.note));
@@ -2788,7 +2788,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
 
 pub(crate) fn show_attachment_window(app: &mut MailApp, ui: &mut Ui, window: u64, message: mailcraft_model::Id) -> bool {
     let Some(index) = crate::attachment_preview::target(app, window, message) else { return false };
-    if strip(app, ui, &["Message", "Attachments"], "Attachments", egui::Id::unique(("attachment-tabs", window)))
+    if strip(app, ui, &["Message", "Attachments"], "Attachments", egui::Id::unique(("attachment-tabs", window)), false)
         .is_some_and(|(tab, _)| tab == "Message")
     {
         let _ = app.run("ui.showAttachmentMessage", no());
@@ -2835,77 +2835,83 @@ fn strip(app: &mut MailApp, ui: &mut Ui, tabs: &[&'static str], current: &str, i
         .frame(egui::Frame::NONE.fill(t.tab_strip).inner_margin(egui::Margin { left: 3, right: 10, top: 0, bottom: 0 }))
         .show(ui, |ui| {
             crate::rtl::page(ui, |ui| {
-            ui.horizontal_centered(|ui| {
-                ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-                for tab in tabs {
-                    // Named in capitals, a little smaller, where the theme has it so (#1203).
-                    // (Unicode's capitals, not a locale's: right for every catalogue shipped, not for Turkish's dotted i.)
-                    let (shown, size) = if t.tab_caps { (tl!(tab).to_uppercase(), TAB_SIZE - 1.5) } else { (tl!(tab).to_string(), TAB_SIZE) };
-                    let active = current == *tab;
-                    // As wide as its name in the heavier weight, so a tab keeps its place when chosen.
-                    let text_w = ui.ctx().fonts_mut(|f| f.layout_no_wrap(shown.clone(), semibold(size), t.text).size().x);
-                    let w = text_w + 24.0;
-                    let (r, resp) = ui.allocate_exact_size(vec2(w, TAB_H), Sense::click());
-                    app.hit.add("ribbonTab", hit_id(tab), r);
-                    // File as a button in the accent, apart from the tabs (#1203).
-                    let filled = t.file_tab_fill && *tab == "File";
-                    if filled {
-                        // Under the pointer a step away from its words, so they keep their contrast.
-                        let shade = Tokens::away_from(t.on_accent);
-                        let fill = if resp.is_pointer_button_down_on() {
-                            t.accent.lerp_to_gamma(shade, 0.2)
-                        } else if resp.hovered() {
-                            t.accent.lerp_to_gamma(shade, 0.12)
-                        } else {
-                            t.accent
-                        };
-                        ui.painter().rect_filled(r.shrink2(vec2(2.0, 3.0)), f32::from(t.control_radius), fill);
-                    } else if resp.hovered() && !active {
-                        ui.painter().rect_filled(r.shrink2(vec2(2.0, 4.0)), f32::from(t.control_radius).min(4.0), t.hover);
-                    }
-                    // The tab that came up for the message being written stands out.
-                    let color = if filled {
-                        t.on_accent
-                    } else if matches!(*tab, "Message" | "Attachments") && !active {
-                        t.accent_text
-                    } else {
-                        t.text
-                    };
-                    ui.painter().text(r.center(), Align2::CENTER_CENTER, shown, if active || filled { semibold(size) } else { regular(size) }, color);
-                    if active {
-                        // The tab in view: its name in the heavier weight, underlined in the accent.
-                        let u = Rect::from_min_size(pos2(r.center().x - text_w / 2.0, r.min.y + 25.0), vec2(text_w, 2.0));
-                        ui.painter().rect_filled(u, 1.0, t.accent_text);
-                    }
-                    if resp.clicked() {
-                        clicked = Some((*tab, false));
-                    }
-                    if resp.double_clicked() {
-                        clicked = Some((*tab, true));
-                    }
-                }
-                if language {
-                    ui.add_space(16.0);
-                    language_pickers(app, ui);
-                }
-                // Search every command by name ("Tell me"), in what the tabs leave of the row: it
-                // gives way before it would cover them, to the magnifier alone and then to nothing
-                // (the Help tab has it too, #712).
-                let label = tl!("Search commands");
-                let shown = fit::search(ui.available_width(), widgets::icon_text_width(ui, label));
-                if shown != fit::Search::Hidden {
-                        ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
-                        let resp = match shown {
-                            fit::Search::Named => widgets::icon_text_button(ui, "search", label, true),
-                            _ => widgets::icon_button(ui, "search", label, 16.0, true),
-                        };
-                        app.hit.add("ribbonSearch", 0, resp.rect);
-                        if resp.clicked() {
-                            let _ = app.run("ui.dialog", json!({"name": "commands"}));
+                ui.horizontal_centered(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
+                    for tab in tabs {
+                        // Named in capitals, a little smaller, where the theme has it so (#1203).
+                        // (Unicode's capitals, not a locale's: right for every catalogue shipped, not for Turkish's dotted i.)
+                        let (shown, size) = if t.tab_caps { (tl!(tab).to_uppercase(), TAB_SIZE - 1.5) } else { (tl!(tab).to_string(), TAB_SIZE) };
+                        let active = current == *tab;
+                        // As wide as its name in the heavier weight, so a tab keeps its place when chosen.
+                        let text_w = ui.ctx().fonts_mut(|f| f.layout_no_wrap(shown.clone(), semibold(size), t.text).size().x);
+                        let w = text_w + 24.0;
+                        let (r, resp) = ui.allocate_exact_size(vec2(w, TAB_H), Sense::click());
+                        app.hit.add("ribbonTab", hit_id(tab), r);
+                        // File as a button in the accent, apart from the tabs (#1203).
+                        let filled = t.file_tab_fill && *tab == "File";
+                        if filled {
+                            // Under the pointer a step away from its words, so they keep their contrast.
+                            let shade = Tokens::away_from(t.on_accent);
+                            let fill = if resp.is_pointer_button_down_on() {
+                                t.accent.lerp_to_gamma(shade, 0.2)
+                            } else if resp.hovered() {
+                                t.accent.lerp_to_gamma(shade, 0.12)
+                            } else {
+                                t.accent
+                            };
+                            ui.painter().rect_filled(r.shrink2(vec2(2.0, 3.0)), f32::from(t.control_radius), fill);
+                        } else if resp.hovered() && !active {
+                            ui.painter().rect_filled(r.shrink2(vec2(2.0, 4.0)), f32::from(t.control_radius).min(4.0), t.hover);
                         }
-                    });
-                }
-            });
+                        // The tab that came up for the message being written stands out.
+                        let color = if filled {
+                            t.on_accent
+                        } else if matches!(*tab, "Message" | "Attachments") && !active {
+                            t.accent_text
+                        } else {
+                            t.text
+                        };
+                        ui.painter().text(
+                            r.center(),
+                            Align2::CENTER_CENTER,
+                            shown,
+                            if active || filled { semibold(size) } else { regular(size) },
+                            color,
+                        );
+                        if active {
+                            // The tab in view: its name in the heavier weight, underlined in the accent.
+                            let u = Rect::from_min_size(pos2(r.center().x - text_w / 2.0, r.min.y + 25.0), vec2(text_w, 2.0));
+                            ui.painter().rect_filled(u, 1.0, t.accent_text);
+                        }
+                        if resp.clicked() {
+                            clicked = Some((*tab, false));
+                        }
+                        if resp.double_clicked() {
+                            clicked = Some((*tab, true));
+                        }
+                    }
+                    if language {
+                        ui.add_space(16.0);
+                        language_pickers(app, ui);
+                    }
+                    // Search every command by name ("Tell me"), in what the tabs leave of the row: it
+                    // gives way before it would cover them, to the magnifier alone and then to nothing
+                    // (the Help tab has it too, #712).
+                    let label = tl!("Search commands");
+                    let shown = fit::search(ui.available_width(), widgets::icon_text_width(ui, label));
+                    if shown != fit::Search::Hidden {
+                        ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
+                            let resp = match shown {
+                                fit::Search::Named => widgets::icon_text_button(ui, "search", label, true),
+                                _ => widgets::icon_button(ui, "search", label, 16.0, true),
+                            };
+                            app.hit.add("ribbonSearch", 0, resp.rect);
+                            if resp.clicked() {
+                                let _ = app.run("ui.dialog", json!({"name": "commands"}));
+                            }
+                        });
+                    }
+                });
             })
         });
     clicked
@@ -2980,51 +2986,51 @@ fn band(app: &mut MailApp, ui: &mut Ui, tab: &Tab, id: egui::Id, left_inset: i8)
         .frame(egui::Frame::NONE.fill(t.tab_strip).inner_margin(margin))
         .show(ui, |ui| {
             crate::rtl::page(ui, |ui| {
-            let area = ui.max_rect();
+                let area = ui.max_rect();
                 let sheet = if rtl {
                     Rect::from_min_max(pos2(area.min.x - 8.0 - MODE_W, area.min.y - edge), pos2(area.max.x + 8.0, area.max.y + edge))
                 } else {
                     Rect::from_min_max(pos2(area.min.x - 8.0, area.min.y - edge), pos2(area.max.x + 8.0 + MODE_W, area.max.y + edge))
                 };
-            // In the dark the sheet stands out by itself; on a light window it needs its edge.
-            let line = t.ribbon_edge;
-            ui.painter().rect(sheet, t.sheet_radius, t.ribbon, line, egui::StrokeKind::Inside);
-            app.hit.add("ribbonBand", 0, sheet);
-            match mode {
-                Mode::Classic => {
-                    egui::ScrollArea::horizontal().scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
-                        ui.horizontal_top(|ui| {
-                            ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
-                            classic(app, ui, &t, tab, area.width());
+                // In the dark the sheet stands out by itself; on a light window it needs its edge.
+                let line = t.ribbon_edge;
+                ui.painter().rect(sheet, t.sheet_radius, t.ribbon, line, egui::StrokeKind::Inside);
+                app.hit.add("ribbonBand", 0, sheet);
+                match mode {
+                    Mode::Classic => {
+                        egui::ScrollArea::horizontal().scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
+                            ui.horizontal_top(|ui| {
+                                ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
+                                classic(app, ui, &t, tab, area.width());
+                            });
                         });
-                    });
-                }
-                Mode::Simplified => {
-                    simplified(app, ui, &t, tab, area);
+                    }
+                    Mode::Simplified => {
+                        simplified(app, ui, &t, tab, area);
 
-                    ui.allocate_rect(area, Sense::hover());
+                        ui.allocate_rect(area, Sense::hover());
+                    }
                 }
-            }
-            // The layout button, at the right end of the sheet (at its foot in the classic layout).
-            let side = MODE_W - 4.0;
-            let centre = match mode {
-                Mode::Classic => pos2(sheet.max.x - 4.0 - side / 2.0, sheet.max.y - 4.0 - side / 2.0),
-                Mode::Simplified => pos2(sheet.max.x - 4.0 - side / 2.0, sheet.center().y),
-            };
+                // The layout button, at the right end of the sheet (at its foot in the classic layout).
+                let side = MODE_W - 4.0;
+                let centre = match mode {
+                    Mode::Classic => pos2(sheet.max.x - 4.0 - side / 2.0, sheet.max.y - 4.0 - side / 2.0),
+                    Mode::Simplified => pos2(sheet.max.x - 4.0 - side / 2.0, sheet.center().y),
+                };
                 let centre = pos2(if rtl { 2.0 * sheet.center().x - centre.x } else { centre.x }, centre.y);
-            let rect = Rect::from_center_size(centre, vec2(side, side));
-            let resp = ui.interact(rect, ui.scope_id().with("ribbon_mode"), Sense::click());
-            app.hit.add("ribbonMode", 0, rect);
-            bg(ui, rect, &resp, false, &t);
-            ui.painter().add(Shape::line(
-                vec![pos2(centre.x - 4.0, centre.y - 2.0), pos2(centre.x, centre.y + 2.0), pos2(centre.x + 4.0, centre.y - 2.0)],
-                Stroke::new(1.5, t.icon),
-            ));
-            let resp = resp.on_hover_text(tl!("Ribbon Layout"));
-            egui::Popup::menu(&resp).show(|ui| {
-                ui.set_min_width(200.0);
-                menu_contents(ui, app, Menu::RibbonLayout);
-            });
+                let rect = Rect::from_center_size(centre, vec2(side, side));
+                let resp = ui.interact(rect, ui.scope_id().with("ribbon_mode"), Sense::click());
+                app.hit.add("ribbonMode", 0, rect);
+                bg(ui, rect, &resp, false, &t);
+                ui.painter().add(Shape::line(
+                    vec![pos2(centre.x - 4.0, centre.y - 2.0), pos2(centre.x, centre.y + 2.0), pos2(centre.x + 4.0, centre.y - 2.0)],
+                    Stroke::new(1.5, t.icon),
+                ));
+                let resp = resp.on_hover_text(tl!("Ribbon Layout"));
+                egui::Popup::menu(&resp).show(|ui| {
+                    ui.set_min_width(200.0);
+                    menu_contents(ui, app, Menu::RibbonLayout);
+                });
             })
         });
 }

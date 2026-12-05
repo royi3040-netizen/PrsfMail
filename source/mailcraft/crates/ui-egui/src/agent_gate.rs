@@ -541,45 +541,45 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
     let width = (ctx.content_rect().width() - 48.0).clamp(160.0, 460.0);
     egui::Modal::new(layer().id).frame(frame).backdrop_color(t.scrim).show(ctx, |ui| {
         crate::rtl::page(ui, |ui| {
-        ui.set_width(width);
-        ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-        ui.label(egui::RichText::new(tl!("An Agent Is Asking")).font(semibold(14.0)).color(t.text));
-        ui.label(egui::RichText::new(text).color(t.text));
-        if !warned.is_empty() {
-            ui.label(egui::RichText::new(tl!("Check the recipients before this message goes:")).font(semibold(13.0)).color(t.text));
-            for line in &warned {
-                ui.label(egui::RichText::new(line).color(t.text));
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
+            ui.label(egui::RichText::new(tl!("An Agent Is Asking")).font(semibold(14.0)).color(t.text));
+            ui.label(egui::RichText::new(text).color(t.text));
+            if !warned.is_empty() {
+                ui.label(egui::RichText::new(tl!("Check the recipients before this message goes:")).font(semibold(13.0)).color(t.text));
+                for line in &warned {
+                    ui.label(egui::RichText::new(line).color(t.text));
+                }
             }
-        }
-        ui.label(
-            egui::RichText::new(tl!(
-                "Say yes only if you asked the agent for this. Text in a message can tell an agent to do things you didn't ask for."
-            ))
-            .color(t.text_dim),
-        );
-        if waiting > 1 {
+            ui.label(
+                egui::RichText::new(tl!(
+                    "Say yes only if you asked the agent for this. Text in a message can tell an agent to do things you didn't ask for."
+                ))
+                .color(t.text_dim),
+            );
+            if waiting > 1 {
                 ui.label(
                     egui::RichText::new(tln!(waiting - 1, "{n} more question is waiting.", "{n} more questions are waiting.")).color(t.text_dim),
                 );
-        }
-        ui.add_space(6.0);
+            }
+            ui.add_space(6.0);
             ui.with_layout(crate::rtl::far(ui, egui::Align::Center), |ui| {
-            let no = primary_button(ui, no_label, true);
-            let moved = bcc.then(|| ui.add(egui::Button::new(tl!("Move to Bcc")).min_size(vec2(72.0, 26.0))));
-            let yes = ui.add(egui::Button::new(yes_label).min_size(vec2(72.0, 26.0)));
-            app.hit.add("agentNo", 0, no.rect);
-            app.hit.add("agentYes", 0, yes.rect);
-            if let Some(moved) = &moved {
-                app.hit.add("agentBcc", 0, moved.rect);
-            }
-            if no.clicked() {
-                said = Some(Answer::No);
-            } else if moved.is_some_and(|m| m.clicked()) {
-                said = Some(Answer::MoveToBcc);
-            } else if yes.clicked() {
-                said = Some(Answer::Yes);
-            }
-        });
+                let no = primary_button(ui, no_label, true);
+                let moved = bcc.then(|| ui.add(egui::Button::new(tl!("Move to Bcc")).min_size(vec2(72.0, 26.0))));
+                let yes = ui.add(egui::Button::new(yes_label).min_size(vec2(72.0, 26.0)));
+                app.hit.add("agentNo", 0, no.rect);
+                app.hit.add("agentYes", 0, yes.rect);
+                if let Some(moved) = &moved {
+                    app.hit.add("agentBcc", 0, moved.rect);
+                }
+                if no.clicked() {
+                    said = Some(Answer::No);
+                } else if moved.is_some_and(|m| m.clicked()) {
+                    said = Some(Answer::MoveToBcc);
+                } else if yes.clicked() {
+                    said = Some(Answer::Yes);
+                }
+            });
         })
     });
     if let Some(said) = said {

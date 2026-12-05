@@ -34,7 +34,9 @@ mod calendar_flow;
 #[cfg(test)]
 mod categories_job_tests;
 mod clipboard;
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+// PrsfMail: storytold's winit reads no HTML or pictures from the Wayland clipboard, so this
+// reader is kept for its tests only (until that winit can).
+#[cfg(all(test, any(target_os = "linux", target_os = "freebsd")))]
 mod clipboard_mime;
 #[cfg(test)]
 mod control_challenge_flow;

@@ -2520,6 +2520,11 @@ msgstr "自動"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
+msgid "Automatic (by language)"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Automatic (the language's)"
 msgstr "自動 (表示言語に従う)"
@@ -5108,6 +5113,11 @@ msgstr "デジタル署名済み・署名者は未検証"
 #, fuzzy
 msgid "Direct Replies To"
 msgstr "返信の宛先"
+
+#. interface
+#: crates/ui-egui/src/ribbon.rs
+msgid "Direction"
+msgstr ""
 
 #. android, command label, interface, ribbon
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/engine/src/cmd/compose.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
@@ -8152,6 +8162,11 @@ msgstr "更新プログラムを自動的にインストール"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
+msgid "Interface Direction"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Interface Language"
 msgstr "インターフェイスの言語"
@@ -8167,6 +8182,11 @@ msgstr "インターフェイスのサイズ"
 #, fuzzy
 msgid "Interface Theme"
 msgstr "インターフェイスのテーマ"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Interface direction"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -8894,6 +8914,11 @@ msgstr "「{name}」の 1 通のメッセージが{tries} 回の実行でダウ�
 #, fuzzy
 msgid "Leaving out {count} messages of \"{name}\" that failed to download in {tries} runs; Retry Skipped Messages tries them again"
 msgstr "「{name}」の{count} 通のメッセージが{tries} 回の実行でダウンロードに失敗したため除外しています。「スキップしたメッセージを再試行」で再度試します"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Left to right"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -14785,6 +14810,11 @@ msgstr "右"
 #, fuzzy
 msgid "Right before or after: {items}"
 msgstr "直前または直後: {items}"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs
+msgid "Right to left"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/rules_remote.rs
