@@ -11475,6 +11475,11 @@ msgstr "התחלה מוצעת"
 msgid "Proposed time"
 msgstr "זמן מוצע"
 
+#. interface
+#: crates/ui-egui/src/updates.rs
+msgid "PrsfMail checks for new versions only when you press Check for Updates. Nothing is downloaded or installed."
+msgstr "PrsfMail בודקת אם יש גרסה חדשה רק כשלוחצים על „בדיקת עדכונים”. שום דבר לא מורד ולא מותקן."
+
 #. command label
 #: crates/engine/src/cmd/keys.rs
 msgid "Public Keys"

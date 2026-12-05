@@ -13687,6 +13687,11 @@ msgstr "Inizio proposto"
 msgid "Proposed time"
 msgstr "Orario proposto"
 
+#. interface
+#: crates/ui-egui/src/updates.rs
+msgid "PrsfMail checks for new versions only when you press Check for Updates. Nothing is downloaded or installed."
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/keys.rs
 #, fuzzy

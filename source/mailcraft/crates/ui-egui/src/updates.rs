@@ -169,10 +169,14 @@ fn running() -> Option<Version> {
     Version::parse(env!("CARGO_PKG_VERSION"))
 }
 
+/// PrsfMail: it never checks for new versions by itself, nor asks whether it should; only File ›
+/// About › Check for Updates checks, when pressed. (MailCraft's own tests still run its daily check.)
+const CHECKS_BY_ITSELF: bool = cfg!(test);
+
 /// Whether this build checks by itself and asks about it: it has a host that can ask, it is not
 /// a development build, and its own version reads as one.
 fn may_check_by_itself(services: &Services) -> bool {
-    services.update_check.is_some() && !services.development_build && running().is_some()
+    CHECKS_BY_ITSELF && services.update_check.is_some() && !services.development_build && running().is_some()
 }
 
 /// The page of `version`'s release, made from its tag as this project writes them.
@@ -725,6 +729,12 @@ pub(crate) fn about(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     }
     if let Some(said) = app.updates.said.clone().filter(|_| !checking) {
         ui.label(egui::RichText::new(said).color(t.text_dim));
+    }
+    if !CHECKS_BY_ITSELF {
+        // PrsfMail: no daily check and no installing, so no switches for them.
+        let only = tl!("PrsfMail checks for new versions only when you press Check for Updates. Nothing is downloaded or installed.");
+        ui.label(egui::RichText::new(only).color(t.text_dim));
+        return;
     }
     ui.add_space(8.0);
     let mut on = app.ui.update_check == UpdateCheck::On;
